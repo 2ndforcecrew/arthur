@@ -4574,15 +4574,31 @@
         });
       }
 
+
+      // Upload processed image to Cloudflare R2 via img.arthur.kz.ci Worker.
+      // Returns public URL, or null to fall back to local data URL storage.
+      async function uploadImageToR2(dataUrl) {
+        try {
+          if (!dataUrl || !dataUrl.startsWith('data:')) return null;
+          const blob = await (await fetch(dataUrl)).blob();
+          const ext = blob.type.includes('webp') ? 'webp' : blob.type.includes('png') ? 'png' : 'jpg';
+          const key = `looks/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+          const url = `https://img.arthur.kz.ci/${key}`;
+          const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': blob.type || 'image/webp' }, body: blob });
+          return res.ok ? url : null;
+        } catch (_) { return null; }
+      }
+
       async function replaceLookImage(idx, rawSrc, { removeBg = false, forceRemoveBg = false } = {}) {
         showToast(removeBg ? 'Removing background & fitting scale…' : 'Fitting image scale…');
         const result = await processImage(rawSrc, { removeBg, forceRemoveBg });
-        LOOKS[idx].img = result.src;
+        const r2Url = await uploadImageToR2(result.src);
+        LOOKS[idx].img = r2Url || result.src;
         LOOKS[idx].box = result.box;
         state.adminPreviewIdx = idx;
         syncLookbookAfterMutation(idx);
         renderAdminList();
-        showToast(`Updated Look ${LOOKS[idx].num}${result.removed ? ' (transparent PNG)' : ''}`);
+        showToast(`Updated Look ${LOOKS[idx].num}${r2Url ? ' (saved to R2)' : ' (saved locally — R2 upload failed)'}${result.removed ? ' (transparent)' : ''}`);
       }
 
       adminList.addEventListener('click', async e => {
@@ -4738,6 +4754,8 @@
         const autoBg = $('adminAutoBg') ? $('adminAutoBg').checked : false;
 
         const processed = await processImage(imgSrc, { removeBg: Boolean(state.newUploadDataUrl && autoBg) });
+        const r2Url = await uploadImageToR2(processed.src);
+        if (r2Url) processed.src = r2Url;
 
         const newIdx = LOOKS.length;
         LOOKS.push({
