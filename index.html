@@ -4090,51 +4090,57 @@
       });
 
       /* --- INDEX OVERLAY (UNIFORM PERSON HEIGHT & FLOOR LINE MATCHING LOOKS 03-05) --- */
-      function layoutIndexCard(card, look) {
-        const vis = card.querySelector('.index-visual');
-        const img = vis && vis.querySelector('img');
-        if (!vis || !img) return;
-        const cw = vis.clientWidth;
-        const ch = vis.clientHeight;
+      function layoutAllIndexCards() {
+        const cards = Array.from(indexGrid.querySelectorAll('.index-card'));
+        if (!cards.length) return;
+
+        const firstVis = cards[0].querySelector('.index-visual');
+        const cw = firstVis ? firstVis.clientWidth : 0;
+        const ch = firstVis ? firstVis.clientHeight : 0;
         if (!cw || !ch) return;
 
-        const [x0, y0, x1, y1] = look.box || [0.31, 0.13, 0.69, 0.89];
-        const subHFrac = Math.max(0.15, y1 - y0);
-        const subWFrac = Math.max(0.10, x1 - x0);
-        const ratio = (img.naturalWidth && img.naturalHeight)
-          ? (img.naturalWidth / img.naturalHeight)
-          : IMG_RATIO;
+        // Compute a single uniform person height across all cards so narrow mobile/tablet columns never make wide poses shorter
+        const maxSubW = cw * 0.86;
+        let uniformSubH = ch * 0.56;
 
-        // Standard matched to Looks 03–05: uniform person height (56% of card) & floor line (86% from top)
-        const targetSubH = ch * 0.56;
-        const maxSubW = cw * 0.78;
+        cards.forEach(card => {
+          const look = LOOKS[Number(card.dataset.idx)];
+          const img = card.querySelector('.index-visual img');
+          if (!look) return;
+          const [x0, y0, x1, y1] = look.box || [0.31, 0.13, 0.69, 0.89];
+          const subHFrac = Math.max(0.15, y1 - y0);
+          const subWFrac = Math.max(0.10, x1 - x0);
+          const ratio = (img && img.naturalWidth && img.naturalHeight)
+            ? (img.naturalWidth / img.naturalHeight)
+            : IMG_RATIO;
+          const poseAspect = (subWFrac * ratio) / subHFrac;
+          if (poseAspect > 0) {
+            uniformSubH = Math.min(uniformSubH, maxSubW / poseAspect);
+          }
+        });
+
         const feetY = ch * 0.86;
 
-        let imgH = targetSubH / subHFrac;
-        let imgW = imgH * ratio;
-        let subW = imgW * subWFrac;
-
-        if (subW > maxSubW) {
-          const k = maxSubW / subW;
-          imgH *= k;
-          imgW *= k;
-          subW *= k;
-        }
-
-        const subCenterX = (x0 + x1) / 2;
-        const imgLeft = cw * 0.5 - subCenterX * imgW;
-        const imgTop = feetY - y1 * imgH;
-
-        img.style.width = imgW + 'px';
-        img.style.height = imgH + 'px';
-        img.style.left = imgLeft + 'px';
-        img.style.top = imgTop + 'px';
-      }
-
-      function layoutAllIndexCards() {
-        indexGrid.querySelectorAll('.index-card').forEach(card => {
+        cards.forEach(card => {
           const look = LOOKS[Number(card.dataset.idx)];
-          if (look) layoutIndexCard(card, look);
+          const img = card.querySelector('.index-visual img');
+          if (!look || !img) return;
+          const [x0, y0, x1, y1] = look.box || [0.31, 0.13, 0.69, 0.89];
+          const subHFrac = Math.max(0.15, y1 - y0);
+          const ratio = (img.naturalWidth && img.naturalHeight)
+            ? (img.naturalWidth / img.naturalHeight)
+            : IMG_RATIO;
+
+          const imgH = uniformSubH / subHFrac;
+          const imgW = imgH * ratio;
+          const subCenterX = (x0 + x1) / 2;
+          const imgLeft = cw * 0.5 - subCenterX * imgW;
+          const imgTop = feetY - y1 * imgH;
+
+          img.style.width = imgW + 'px';
+          img.style.height = imgH + 'px';
+          img.style.left = imgLeft + 'px';
+          img.style.top = imgTop + 'px';
         });
       }
 
@@ -4154,11 +4160,9 @@
         `).join('');
 
         indexGrid.querySelectorAll('.index-card').forEach(card => {
-          const look = LOOKS[Number(card.dataset.idx)];
           const img = card.querySelector('.index-visual img');
-          if (img && look) {
-            img.onload = () => layoutIndexCard(card, look);
-            if (img.complete) layoutIndexCard(card, look);
+          if (img) {
+            img.onload = () => layoutAllIndexCards();
           }
         });
 
