@@ -108,7 +108,6 @@
       color: #dadada;
       white-space: nowrap;
       display: inline-block;
-      /* NO font-size transition! */
     }
 
     .wordmark .ch {
@@ -135,13 +134,13 @@
       position: fixed;
       inset: 0;
       z-index: 6;
-      transform-origin: 50% 90%;
+      transform-origin: 50% 90.5%;
       transition: transform 1s var(--ease);
       will-change: transform;
     }
 
     body.fs .layers {
-      transform: scale(1.14);
+      transform: scale(1.10);
     }
 
     .layer {
@@ -469,7 +468,6 @@
       pointer-events: none;
     }
 
-    /* Underline hover for text links */
     .u-link {
       position: relative;
       display: inline-flex;
@@ -941,7 +939,6 @@
       padding: 0 0 28px;
     }
 
-    /* Quick View specifics */
     .qv-media {
       height: min(46vh, 420px);
       width: 100%;
@@ -1501,21 +1498,19 @@
 
     .index-visual img {
       position: absolute;
-      bottom: 0;
-      left: 50%;
-      height: 88%;
-      width: auto;
-      transform: translate(-50%, 30%);
+      transform-origin: center bottom;
+      transform: translateY(30%);
       transition: transform 1.2s var(--out);
       pointer-events: none;
+      object-fit: contain;
     }
 
     .index-overlay.open .index-visual img {
-      transform: translate(-50%, 0%);
+      transform: translateY(0%);
     }
 
     .index-card:hover .index-visual img {
-      transform: translate(-50%, -2%) scale(1);
+      transform: translateY(-2%) scale(1.05);
       transition: transform .55s var(--out);
     }
 
@@ -1602,7 +1597,8 @@
     .admin-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .admin-btn {
@@ -2388,7 +2384,6 @@
       margin: -4px 0 0 -4px;
     }
 
-    /* Recording mode (?rec) */
     body.rec .cursor-dot {
       width: 50px;
       height: 50px;
@@ -2626,6 +2621,7 @@
         <button class="admin-btn primary" id="adminAddToggle">+ Add Look</button>
         <button class="admin-btn" id="adminResetBtn">Reset Defaults</button>
         <button class="admin-btn primary" id="adminSaveBtn" style="background:#16a34a;border-color:#16a34a;">Save Changes</button>
+        <button class="admin-btn primary" id="adminExportBtn" style="background:var(--blue);border-color:var(--blue);">Download Site (.html)</button>
         <button class="admin-btn" id="adminLockBtn">Lock</button>
         <button class="close-btn" id="adminClose" aria-label="Close">×</button>
       </div>
@@ -3029,7 +3025,17 @@
         return cloneDefaults();
       }
 
-      async function hydrateLooksFromDB() { try{const r=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const p=parseStoredPayload(await r.json());if(p){LOOKS=p.looks;return}}}catch(_){}
+      async function hydrateLooksFromDB() {
+        try {
+          const r = await fetch('https://img.arthur.kz.ci/config.json?t=' + Date.now(), { cache: 'no-store' });
+          if (r.ok) {
+            const p = parseStoredPayload(await r.json());
+            if (p) {
+              LOOKS = p.looks;
+              return;
+            }
+          }
+        } catch (_) {}
         try {
           const saved = await idbLoadLooks();
           const payload = parseStoredPayload(saved);
@@ -3051,19 +3057,23 @@
 
       let saveQueue = Promise.resolve();
       function saveLooksToStorage(explicit = false) {
-        // Serialize saves so an older PUT can never overwrite a newer one.
         const run = () => saveLooksToStorageNow(explicit);
         saveQueue = saveQueue.then(run, run);
         return saveQueue;
       }
+
       async function saveLooksToStorageNow(explicit = false) {
         setSaveStatus('SAVING…', false);
         const payload = { savedAt: Date.now(), looks: LOOKS };
         let cloudOk = false;
         try {
-          const res = await fetch('https://img.arthur.kz.ci/config.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), cache: 'no-store' });
+          const res = await fetch('https://img.arthur.kz.ci/config.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            cache: 'no-store'
+          });
           if (!res.ok) throw new Error('R2 PUT ' + res.status);
-          // Read back and verify: only claim cloud-saved when R2 returns this exact version.
           const back = await fetch('https://img.arthur.kz.ci/config.json?t=' + Date.now(), { cache: 'no-store' });
           if (!back.ok) throw new Error('R2 readback ' + back.status);
           const saved = await back.json();
@@ -3082,9 +3092,8 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
           ok = true;
-        } catch (_) {
-          // Exceeded localStorage quota; IndexedDB handles larger payloads
-        }
+        } catch (_) {}
+
         if (cloudOk) {
           setSaveStatus('SAVED TO R2 ✓', true);
           if (explicit) showToast(`已保存到 R2 云端（共 ${LOOKS.length} 组），换设备刷新就能看到`);
@@ -3126,15 +3135,12 @@
         adminHotspotIdx: 0,
         newUploadDataUrl: '',
         adminAuthed: false,
-        // Parallax
         px: 0, py: 0,
         sx: 0, sy: 0,
-        // Drag
         dragging: false,
         dragStartX: 0,
         dragStartY: 0,
         dragDx: 0,
-        // Zoom lens
         zoomTimer: null,
         zooming: false,
         imgRect: null
@@ -3305,7 +3311,7 @@
         const total = lookTotalUSD(look);
         infoTotal.innerHTML = `Total: <span class="price-val" data-usd="${total}">${formatPrice(total)}</span>`;
         const parts = look.collab.split(' × ');
-        collabMark.innerHTML = `${parts[0]}<br>×<br>${parts[1]}`;
+        collabMark.innerHTML = `${parts[0] || ''}<br>×<br>${parts[1] || ''}`;
       }
 
       function swapInfo(look, dir) {
@@ -3320,7 +3326,6 @@
           );
         });
 
-        // Collab mark wipe out
         collabMark.animate(
           [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }],
           { duration: 450, easing: 'cubic-bezier(.7,0,.84,0)', fill: 'forwards' }
@@ -3369,7 +3374,6 @@
 
         figIn.append(shadow, img, hit);
 
-        // Hotspots
         look.items.forEach(item => {
           const spot = document.createElement('div');
           spot.className = `spot side-${item.side}`;
@@ -3423,7 +3427,7 @@
         const vw = window.innerWidth;
         const vh = window.innerHeight;
         const phone = vw < 640;
-        const [x0, y0, x1, y1] = look.box;
+        const [x0, y0, x1, y1] = look.box || [0.31, 0.13, 0.69, 0.89];
 
         const targetSubH = vh * (phone ? 0.60 : 0.80);
         const feetY = vh * (phone ? 0.78 : 0.905);
@@ -3434,9 +3438,9 @@
           ? (img.naturalWidth / img.naturalHeight)
           : IMG_RATIO;
 
-        let imgH = targetSubH / (y1 - y0);
+        let imgH = targetSubH / Math.max(0.15, (y1 - y0));
         let imgW = imgH * ratio;
-        let subW = imgW * (x1 - x0);
+        let subW = imgW * Math.max(0.10, (x1 - x0));
 
         if (subW > maxSubW) {
           const k = maxSubW / subW;
@@ -3468,11 +3472,9 @@
         hit.style.width = subW + 'px';
         hit.style.height = (imgH * (y1 - y0)) + 'px';
 
-        // Store image rect for zoom lens
         layer._imgRect = { left: imgLeft, top: imgTop, width: imgW, height: imgH };
         if (layer === state.activeLayer) state.imgRect = layer._imgRect;
 
-        // Position hotspots & keep tags on screen
         const tagW = phone ? 150 : 186;
         const offset = phone ? 24 : 40;
         const margin = 12;
@@ -3576,10 +3578,8 @@
         const newLayer = createLayer(newLook);
         layersEl.appendChild(newLayer);
 
-        // Old hotspots out
         animateHotspotsOut(oldLayer);
 
-        // Clip-path wipes
         const newStart = dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
         const oldEnd = dir > 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)';
 
@@ -3592,7 +3592,6 @@
           { duration: D, easing: 'cubic-bezier(.77,0,.18,1)', fill: 'forwards' }
         );
 
-        // Figures inside wipe
         const newFig = newLayer.querySelector('.fig');
         const oldFig = oldLayer.querySelector('.fig');
         newFig.animate(
@@ -3610,7 +3609,6 @@
           { duration: D, easing: 'cubic-bezier(.77,0,.18,1)', fill: 'forwards' }
         );
 
-        // Seam hairline
         seamLabelEl.textContent = `${newLook.num} — ${newLook.short}`;
         seamEl.style.opacity = '1';
         seamEl.animate(
@@ -3621,7 +3619,6 @@
           { duration: D, easing: 'cubic-bezier(.77,0,.18,1)' }
         ).onfinish = () => { seamEl.style.opacity = '0'; };
 
-        // Wordmark, counter, info, collab mark
         renderWordmark(newLook.collab, dir);
         updateCounter(nextIdx);
         swapInfo(newLook, dir);
@@ -3630,10 +3627,8 @@
         state.activeLayer = newLayer;
         state.imgRect = newLayer._imgRect;
 
-        // New hotspots in
         setTimeout(() => animateHotspotsIn(newLayer), D - 380);
 
-        // Cleanup
         setTimeout(() => {
           oldLayer.remove();
           newLayer.getAnimations().forEach(a => a.cancel());
@@ -3689,7 +3684,6 @@
         state.curr = nextCurr;
         currMenu.querySelectorAll('.curr-opt').forEach(o => o.classList.toggle('active', o.dataset.curr === nextCurr));
 
-        // Roll currency code
         currCode.animate(
           [{ transform: 'translateY(0%)' }, { transform: 'translateY(-110%)' }],
           { duration: 240, easing: 'cubic-bezier(.7,0,.84,0)', fill: 'forwards' }
@@ -3701,7 +3695,6 @@
           );
         };
 
-        // Animate all visible prices over 900ms (ease-out quart)
         const priceEls = Array.from(document.querySelectorAll('[data-usd]'));
         const oldC = CURRENCIES[oldCurr];
         const newC = CURRENCIES[nextCurr];
@@ -3801,7 +3794,6 @@
         }
       }
 
-      // Add entire look (+)
       $('addLookBtn').addEventListener('click', () => {
         const look = LOOKS[state.idx];
         const spots = state.activeLayer.querySelectorAll('.spot-tag');
@@ -3894,14 +3886,12 @@
           </div>
         `;
 
-        // Zoom from 1.25 -> 1 on open
         const mediaInner = $('qvMediaInner');
         mediaInner.animate(
           [{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }],
           { duration: 1400, easing: 'cubic-bezier(.16,1,.3,1)' }
         );
 
-        // Swatches
         qvBody.querySelectorAll('.swatch').forEach(sw => {
           sw.addEventListener('click', () => {
             qvBody.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
@@ -3911,7 +3901,6 @@
           });
         });
 
-        // Sizes
         const sizeGrid = $('qvSizeGrid');
         const sizeGuide = $('qvSizeGuide');
         sizeGrid.addEventListener('click', e => {
@@ -3923,7 +3912,6 @@
           sizeGuide.classList.remove('err');
         });
 
-        // Add button
         const addBtn = $('qvAddBtn');
         const addLbl = $('qvAddLabel');
         addBtn.addEventListener('click', () => {
@@ -3998,7 +3986,14 @@
         `;
 
         $('checkoutBtn').addEventListener('click', () => {
-          const order={id:'AK'+Date.now(),total:tot,items:state.bag,at:new Date().toISOString()};fetch('https://img.arthur.kz.ci/orders/'+order.id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)}).then(()=>showToast('订单已提交 '+order.id+'，支付宝/微信付款链接待商户开通')).catch(()=>showToast('下单失败'));
+          const order = { id: 'AK' + Date.now(), total: tot, items: state.bag, at: new Date().toISOString() };
+          fetch('https://img.arthur.kz.ci/orders/' + order.id + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(order)
+          })
+            .then(() => showToast('订单已提交 ' + order.id + '，支付宝/微信付款链接待商户开通'))
+            .catch(() => showToast('下单失败'));
         });
       }
 
@@ -4094,28 +4089,84 @@
         setTimeout(() => searchInput.focus(), 350);
       });
 
-      /* --- INDEX OVERLAY --- */
+      /* --- INDEX OVERLAY (UNIFORM PERSON HEIGHT & FLOOR LINE MATCHING LOOKS 03-05) --- */
+      function layoutIndexCard(card, look) {
+        const vis = card.querySelector('.index-visual');
+        const img = vis && vis.querySelector('img');
+        if (!vis || !img) return;
+        const cw = vis.clientWidth;
+        const ch = vis.clientHeight;
+        if (!cw || !ch) return;
+
+        const [x0, y0, x1, y1] = look.box || [0.31, 0.13, 0.69, 0.89];
+        const subHFrac = Math.max(0.15, y1 - y0);
+        const subWFrac = Math.max(0.10, x1 - x0);
+        const ratio = (img.naturalWidth && img.naturalHeight)
+          ? (img.naturalWidth / img.naturalHeight)
+          : IMG_RATIO;
+
+        // Standard matched to Looks 03–05: uniform person height (56% of card) & floor line (86% from top)
+        const targetSubH = ch * 0.56;
+        const maxSubW = cw * 0.78;
+        const feetY = ch * 0.86;
+
+        let imgH = targetSubH / subHFrac;
+        let imgW = imgH * ratio;
+        let subW = imgW * subWFrac;
+
+        if (subW > maxSubW) {
+          const k = maxSubW / subW;
+          imgH *= k;
+          imgW *= k;
+          subW *= k;
+        }
+
+        const subCenterX = (x0 + x1) / 2;
+        const imgLeft = cw * 0.5 - subCenterX * imgW;
+        const imgTop = feetY - y1 * imgH;
+
+        img.style.width = imgW + 'px';
+        img.style.height = imgH + 'px';
+        img.style.left = imgLeft + 'px';
+        img.style.top = imgTop + 'px';
+      }
+
+      function layoutAllIndexCards() {
+        indexGrid.querySelectorAll('.index-card').forEach(card => {
+          const look = LOOKS[Number(card.dataset.idx)];
+          if (look) layoutIndexCard(card, look);
+        });
+      }
+
       function openIndex() {
         closeAllPanels();
-        indexGrid.innerHTML = LOOKS.map((l, i) => {
-          const b = (Array.isArray(l.box) && l.box.length === 4) ? l.box : [0.28, 0.12, 0.72, 0.90];
-          const subjFrac = Math.max(0.3, Math.min(1, b[3] - b[1]));
-          const imgH = 68 / subjFrac;                       // subject = 68% of card height for every look
-          const imgBottom = 12 - (1 - b[3]) * imgH;         // feet baseline = 12% from card bottom
-          return `
+        indexGrid.innerHTML = LOOKS.map((l, i) => `
           <button class="index-card${i === state.idx ? ' active' : ''}" data-idx="${i}" data-cursor="View">
             <div class="index-visual">
-              <img src="${l.img}" alt="${l.collab}" style="height:${imgH.toFixed(2)}%;bottom:${imgBottom.toFixed(2)}%;transition-delay:${i * 70}ms" />
+              <img src="${l.img}" alt="${l.collab}" style="transition-delay:${i * 70}ms" />
             </div>
             <div class="index-meta" style="transition-delay:${160 + i * 70}ms">
               <div class="index-num">${l.num}</div>
               <div class="index-collab">${l.collab}</div>
               <div class="index-sub">${l.season} · ${l.items.length} pcs</div>
             </div>
-          </button>`;
-        }).join('');
+          </button>
+        `).join('');
+
+        indexGrid.querySelectorAll('.index-card').forEach(card => {
+          const look = LOOKS[Number(card.dataset.idx)];
+          const img = card.querySelector('.index-visual img');
+          if (img && look) {
+            img.onload = () => layoutIndexCard(card, look);
+            if (img.complete) layoutIndexCard(card, look);
+          }
+        });
+
         scrim.classList.add('open');
-        requestAnimationFrame(() => indexOverlay.classList.add('open'));
+        requestAnimationFrame(() => {
+          layoutAllIndexCards();
+          indexOverlay.classList.add('open');
+        });
       }
 
       indexGrid.addEventListener('click', e => {
@@ -4236,7 +4287,6 @@
         `).join('');
       }
 
-      // Edit hotspot fields live
       adminHsList.addEventListener('click', e => {
         const row = e.target.closest('.admin-hs-row');
         if (!row) return;
@@ -4290,7 +4340,6 @@
         syncLookbookAfterMutation(state.idx);
       });
 
-      // Add new hotspot to currently previewed look
       $('adminAddHsBtn').addEventListener('click', () => {
         const look = LOOKS[state.adminPreviewIdx];
         if (!look) return;
@@ -4314,7 +4363,6 @@
         showToast('Added hotspot — drag dot on preview to position');
       });
 
-      // Drag dots or click preview image to move hotspot
       let draggingHsIdx = -1;
 
       function setHotspotFromPointer(e, hsIdx) {
@@ -4370,11 +4418,11 @@
             </div>
             <div class="admin-card-main">
               <div class="admin-card-top">
-                <input class="admin-input" data-field="collab" value="${l.collab}" aria-label="Collab name" />
-                <input class="admin-input" data-field="season" value="${l.season}" aria-label="Season" />
+                <input class="admin-input" data-field="collab" value="${escAttr(l.collab)}" aria-label="Collab name" />
+                <input class="admin-input" data-field="season" value="${escAttr(l.season)}" aria-label="Season" />
               </div>
               <div class="admin-url-row">
-                <input class="admin-input" data-field="url" value="${l.img.startsWith('data:') ? '' : l.img}" placeholder="${l.img.startsWith('data:') ? 'Local uploaded image' : 'Paste image URL…'}" aria-label="Image URL" />
+                <input class="admin-input" data-field="url" value="${l.img.startsWith('data:') ? '' : escAttr(l.img)}" placeholder="${l.img.startsWith('data:') ? 'Local uploaded image' : 'Paste image URL…'}" aria-label="Image URL" />
                 <button type="button" class="admin-btn" data-act="apply-url">Apply URL</button>
               </div>
               <div class="admin-card-btns">
@@ -4565,38 +4613,67 @@
                 w = Math.round(w * scale);
                 h = Math.round(h * scale);
               }
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d', { willReadFrequently: true });
-              ctx.drawImage(im, 0, 0, w, h);
+              const srcCanvas = document.createElement('canvas');
+              srcCanvas.width = w;
+              srcCanvas.height = h;
+              const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
+              srcCtx.drawImage(im, 0, 0, w, h);
 
-              const alreadyTransparent = hasTransparentBorder(ctx, w, h);
+              const alreadyTransparent = hasTransparentBorder(srcCtx, w, h);
               const shouldRemove = removeBg && (forceRemoveBg || !alreadyTransparent);
 
               if (shouldRemove) {
-                removeBackgroundOnCanvas(ctx, w, h);
+                removeBackgroundOnCanvas(srcCtx, w, h);
               }
 
-              const box = computeBoundingBoxFromCanvas(ctx, w, h);
-              let outSrc = src;
+              const rawBox = computeBoundingBoxFromCanvas(srcCtx, w, h);
+              const [rx0, ry0, rx1, ry1] = rawBox;
+              const subPxX = Math.floor(rx0 * w);
+              const subPxY = Math.floor(ry0 * h);
+              const subPxW = Math.max(1, Math.ceil((rx1 - rx0) * w));
+              const subPxH = Math.max(1, Math.ceil((ry1 - ry0) * h));
+
+              // Normalize uploaded image onto the standard studio canvas matching Looks 03–05
               if (shouldRemove || src.startsWith('data:')) {
-                const webp = canvas.toDataURL('image/webp', 0.90);
-                outSrc = webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/png');
+                const stdH = 1200;
+                const stdW = Math.round(stdH * IMG_RATIO);
+                const stdCanvas = document.createElement('canvas');
+                stdCanvas.width = stdW;
+                stdCanvas.height = stdH;
+                const stdCtx = stdCanvas.getContext('2d');
+
+                const targetH = stdH * 0.76;
+                const maxW = stdW * 0.44;
+                const scale = Math.min(targetH / subPxH, maxW / subPxW);
+                const drawW = subPxW * scale;
+                const drawH = subPxH * scale;
+                const drawX = (stdW - drawW) / 2;
+                const drawY = stdH * 0.895 - drawH;
+
+                stdCtx.drawImage(srcCanvas, subPxX, subPxY, subPxW, subPxH, drawX, drawY, drawW, drawH);
+
+                const normBox = [
+                  Number((drawX / stdW).toFixed(4)),
+                  Number((drawY / stdH).toFixed(4)),
+                  Number(((drawX + drawW) / stdW).toFixed(4)),
+                  Number(((drawY + drawH) / stdH).toFixed(4))
+                ];
+                const webp = stdCanvas.toDataURL('image/webp', 0.90);
+                const outSrc = webp.startsWith('data:image/webp') ? webp : stdCanvas.toDataURL('image/png');
+                resolve({ src: outSrc, box: normBox, removed: shouldRemove });
+                return;
               }
-              resolve({ src: outSrc, box, removed: shouldRemove });
+
+              resolve({ src, box: rawBox, removed: shouldRemove });
             } catch (err) {
-              resolve({ src, box: [0.28, 0.12, 0.72, 0.90], removed: false });
+              resolve({ src, box: [0.31, 0.13, 0.69, 0.89], removed: false });
             }
           };
-          im.onerror = () => resolve({ src, box: [0.28, 0.12, 0.72, 0.90], removed: false });
+          im.onerror = () => resolve({ src, box: [0.31, 0.13, 0.69, 0.89], removed: false });
           im.src = src;
         });
       }
 
-
-      // Upload processed image to Cloudflare R2 via img.arthur.kz.ci Worker.
-      // Returns public URL, or null to fall back to local data URL storage.
       async function uploadImageToR2(dataUrl) {
         try {
           if (!dataUrl || !dataUrl.startsWith('data:')) return null;
@@ -4831,7 +4908,6 @@
         setTimeout(() => { btn.textContent = oldText; }, 1600);
       });
 
-      // Export standalone single-file HTML with all current looks & uploaded images embedded
       function exportStandaloneHTML() {
         try {
           const clone = document.documentElement.cloneNode(true);
@@ -4885,19 +4961,19 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'aka-cristi-lookbook.html';
+          a.download = 'aka-fashion.html';
           document.body.appendChild(a);
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 1500);
-          showToast('Downloaded aka-cristi-lookbook.html');
+          showToast('Downloaded aka-fashion.html');
         } catch (err) {
           console.error('Export failed:', err);
           showToast('Export failed — please copy index.html directly');
         }
       }
 
-      $('adminExportBtn') && $('adminExportBtn').addEventListener('click', exportStandaloneHTML);
+      $('adminExportBtn').addEventListener('click', exportStandaloneHTML);
 
       $('adminJumpBtn').addEventListener('click', () => {
         const target = state.adminPreviewIdx;
@@ -5122,6 +5198,7 @@
         layersEl.querySelectorAll('.layer').forEach(layer => {
           layoutLayer(layer, LOOKS[Number(layer.dataset.lookId)]);
         });
+        if (indexOverlay.classList.contains('open')) layoutAllIndexCards();
       });
 
       /* ==================== CUSTOM CURSOR ==================== */
@@ -5255,5 +5332,5 @@
       })();
     })();
   </script>
-<script>document.addEventListener('pointerdown',e=>{const img=e.target.closest('#adminPvImg,.admin-pv-img,img');if(!img||!img.closest('[class*=admin]'))return;let x=e.clientX,y=e.clientY,ox=parseFloat(img.dataset.ox||0),oy=parseFloat(img.dataset.oy||0);const mv=ev=>{img.dataset.ox=ox+ev.clientX-x;img.dataset.oy=oy+ev.clientY-y;img.style.transform=`translate(${img.dataset.ox}px,${img.dataset.oy}px)`};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)});</script></body>
+</body>
 </html>
