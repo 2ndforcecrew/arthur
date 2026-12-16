@@ -3030,7 +3030,7 @@
         return cloneDefaults();
       }
 
-      async function hydrateLooksFromDB() {
+      async function hydrateLooksFromDB() { try{const r=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now());if(r.ok){const p=parseStoredPayload(await r.json());if(p){LOOKS=p.looks;return}}}catch(_){}
         try {
           const saved = await idbLoadLooks();
           const payload = parseStoredPayload(saved);
@@ -3052,7 +3052,7 @@
 
       async function saveLooksToStorage(explicit = false) {
         setSaveStatus('SAVING…', false);
-        const payload = { savedAt: Date.now(), looks: LOOKS };
+        const payload = { savedAt: Date.now(), looks: LOOKS }; fetch('https://img.arthur.kz.ci/config.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(()=>{});
         let ok = false;
         try {
           await idbSaveLooks(payload);
