@@ -4097,18 +4097,23 @@
       /* --- INDEX OVERLAY --- */
       function openIndex() {
         closeAllPanels();
-        indexGrid.innerHTML = LOOKS.map((l, i) => `
+        indexGrid.innerHTML = LOOKS.map((l, i) => {
+          const b = (Array.isArray(l.box) && l.box.length === 4) ? l.box : [0.28, 0.12, 0.72, 0.90];
+          const subjFrac = Math.max(0.3, Math.min(1, b[3] - b[1]));
+          const imgH = 68 / subjFrac;                       // subject = 68% of card height for every look
+          const imgBottom = 12 - (1 - b[3]) * imgH;         // feet baseline = 12% from card bottom
+          return `
           <button class="index-card${i === state.idx ? ' active' : ''}" data-idx="${i}" data-cursor="View">
             <div class="index-visual">
-              <img src="${l.img}" alt="${l.collab}" style="transition-delay:${i * 70}ms" />
+              <img src="${l.img}" alt="${l.collab}" style="height:${imgH.toFixed(2)}%;bottom:${imgBottom.toFixed(2)}%;transition-delay:${i * 70}ms" />
             </div>
             <div class="index-meta" style="transition-delay:${160 + i * 70}ms">
               <div class="index-num">${l.num}</div>
               <div class="index-collab">${l.collab}</div>
               <div class="index-sub">${l.season} · ${l.items.length} pcs</div>
             </div>
-          </button>
-        `).join('');
+          </button>`;
+        }).join('');
         scrim.classList.add('open');
         requestAnimationFrame(() => indexOverlay.classList.add('open'));
       }
@@ -5250,5 +5255,5 @@
       })();
     })();
   </script>
-<script>document.addEventListener('pointerdown',e=>{const img=e.target.closest('#adminPvImg,.admin-pv-img,img');if(!img||!img.closest('[class*=admin]'))return;let x=e.clientX,y=e.clientY,ox=parseFloat(img.dataset.ox||0),oy=parseFloat(img.dataset.oy||0);const mv=ev=>{img.dataset.ox=ox+ev.clientX-x;img.dataset.oy=oy+ev.clientY-y;img.style.transform=`translate(${img.dataset.ox}px,${img.dataset.oy}px)`};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)});</script><style>img{object-fit:contain!important;object-position:top center!important}</style><style>.index-visual img{height:72%!important;bottom:6%!important}</style><style>.index-card:nth-child(-n+2) .index-visual img{height:64%!important}</style></body>
+<script>document.addEventListener('pointerdown',e=>{const img=e.target.closest('#adminPvImg,.admin-pv-img,img');if(!img||!img.closest('[class*=admin]'))return;let x=e.clientX,y=e.clientY,ox=parseFloat(img.dataset.ox||0),oy=parseFloat(img.dataset.oy||0);const mv=ev=>{img.dataset.ox=ox+ev.clientX-x;img.dataset.oy=oy+ev.clientY-y;img.style.transform=`translate(${img.dataset.ox}px,${img.dataset.oy}px)`};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)});</script></body>
 </html>
