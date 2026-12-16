@@ -3998,7 +3998,7 @@
         `;
 
         $('checkoutBtn').addEventListener('click', () => {
-          showToast('Demo checkout — no payment processed');
+          const order={id:'AK'+Date.now(),total:tot,items:state.bag,at:new Date().toISOString()};fetch('https://img.arthur.kz.ci/orders/'+order.id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)}).then(()=>showToast('订单已提交 '+order.id+'，支付宝/微信付款链接待商户开通')).catch(()=>showToast('下单失败'));
         });
       }
 
