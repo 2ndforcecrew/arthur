@@ -2626,7 +2626,6 @@
         <button class="admin-btn primary" id="adminAddToggle">+ Add Look</button>
         <button class="admin-btn" id="adminResetBtn">Reset Defaults</button>
         <button class="admin-btn primary" id="adminSaveBtn" style="background:#16a34a;border-color:#16a34a;">Save Changes</button>
-        <button class="admin-btn primary" id="adminExportBtn" style="background:var(--blue);border-color:var(--blue);">Download Site (.html)</button>
         <button class="admin-btn" id="adminLockBtn">Lock</button>
         <button class="close-btn" id="adminClose" aria-label="Close">×</button>
       </div>
@@ -3030,7 +3029,7 @@
         return cloneDefaults();
       }
 
-      async function hydrateLooksFromDB() { try{const r=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now());if(r.ok){const p=parseStoredPayload(await r.json());if(p){LOOKS=p.looks;return}}}catch(_){}
+      async function hydrateLooksFromDB() { try{const r=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const p=parseStoredPayload(await r.json());if(p){LOOKS=p.looks;return}}}catch(_){}
         try {
           const saved = await idbLoadLooks();
           const payload = parseStoredPayload(saved);
@@ -3050,9 +3049,29 @@
         el.style.color = isSaved ? '#15803d' : '#b45309';
       }
 
-      async function saveLooksToStorage(explicit = false) {
+      let saveQueue = Promise.resolve();
+      function saveLooksToStorage(explicit = false) {
+        // Serialize saves so an older PUT can never overwrite a newer one.
+        const run = () => saveLooksToStorageNow(explicit);
+        saveQueue = saveQueue.then(run, run);
+        return saveQueue;
+      }
+      async function saveLooksToStorageNow(explicit = false) {
         setSaveStatus('SAVING…', false);
-        const payload = { savedAt: Date.now(), looks: LOOKS }; fetch('https://img.arthur.kz.ci/config.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(()=>{});
+        const payload = { savedAt: Date.now(), looks: LOOKS };
+        let cloudOk = false;
+        try {
+          const res = await fetch('https://img.arthur.kz.ci/config.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), cache: 'no-store' });
+          if (!res.ok) throw new Error('R2 PUT ' + res.status);
+          // Read back and verify: only claim cloud-saved when R2 returns this exact version.
+          const back = await fetch('https://img.arthur.kz.ci/config.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!back.ok) throw new Error('R2 readback ' + back.status);
+          const saved = await back.json();
+          cloudOk = Boolean(saved && saved.savedAt === payload.savedAt && Array.isArray(saved.looks));
+          if (!cloudOk) throw new Error('R2 readback mismatch');
+        } catch (err) {
+          console.warn('Cloud save to R2 failed:', err);
+        }
         let ok = false;
         try {
           await idbSaveLooks(payload);
@@ -3066,18 +3085,14 @@
         } catch (_) {
           // Exceeded localStorage quota; IndexedDB handles larger payloads
         }
-        if (ok) {
-          setSaveStatus('SAVED ✓', true);
-          if (explicit) {
-            showToast(`已保存到 R2 云端（共 ${LOOKS.length} 组）`);
-          }
+        if (cloudOk) {
+          setSaveStatus('SAVED TO R2 ✓', true);
+          if (explicit) showToast(`已保存到 R2 云端（共 ${LOOKS.length} 组），换设备刷新就能看到`);
         } else {
-          setSaveStatus('UNSAVED', false);
-          if (explicit) {
-            showToast('当前预览环境不支持本地缓存，请点 Download Site (.html) 保存为新文件');
-          }
+          setSaveStatus('云端保存失败', false);
+          showToast(ok ? '云端保存失败，只存了本机，其他设备看不到——请检查网络后重新点 Save' : '保存失败：云端和本机都没存上，请重试');
         }
-        return ok;
+        return cloudOk;
       }
 
       let LOOKS = loadInitialLooks();
@@ -4877,7 +4892,7 @@
         }
       }
 
-      $('adminExportBtn').addEventListener('click', exportStandaloneHTML);
+      $('adminExportBtn') && $('adminExportBtn').addEventListener('click', exportStandaloneHTML);
 
       $('adminJumpBtn').addEventListener('click', () => {
         const target = state.adminPreviewIdx;
