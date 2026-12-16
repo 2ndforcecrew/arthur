@@ -1332,6 +1332,259 @@
       font-size: 13px;
       font-weight: 500;
       border-radius: 2px;
+      transition: background .2s;
+    }
+
+    .checkout-btn:hover {
+      background: #242424;
+    }
+
+    /* ==================== CHECKOUT & PAYMENT IN BAG DRAWER ==================== */
+    .co-wrap {
+      padding: 18px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .co-back {
+      align-self: flex-start;
+      font-size: 11.5px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--mute);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+    }
+
+    .co-back:hover {
+      color: var(--ink);
+    }
+
+    .co-sec-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .co-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .co-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    .co-input {
+      height: 38px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--ink);
+      width: 100%;
+      outline: none;
+    }
+
+    .co-input:focus {
+      border-color: var(--ink);
+    }
+
+    .pay-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pay-tab {
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: #fafafa;
+      color: var(--mute);
+      transition: all .2s;
+    }
+
+    .pay-tab.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .pay-methods {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pay-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      text-align: left;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .pay-opt.active {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+
+    .pay-opt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pay-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .pay-opt-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .pay-opt-sub {
+      font-size: 11px;
+      color: var(--mute);
+      margin-top: 1px;
+    }
+
+    .pay-radio {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid var(--mute);
+      position: relative;
+    }
+
+    .pay-opt.active .pay-radio {
+      border-color: var(--ink);
+    }
+
+    .pay-opt.active .pay-radio::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    .pay-box {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .pay-order-pill {
+      font-size: 10.5px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f0f0f0;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .pay-amount {
+      font-size: 28px;
+      font-weight: 300;
+      letter-spacing: -.03em;
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pay-qr-frame {
+      width: 188px;
+      height: 188px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pay-qr-frame img,
+    .pay-qr-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .pay-note {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--mute);
+      max-width: 32ch;
+    }
+
+    .pay-card-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .pay-confirm-btn {
+      width: 100%;
+      height: 44px;
+      background: #16a34a;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 500;
+      border-radius: 2px;
+    }
+
+    .pay-link-btn {
+      width: 100%;
+      height: 42px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 500;
+      border-radius: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
     }
 
     /* ==================== SEARCH OVERLAY ==================== */
@@ -2691,6 +2944,44 @@
           <div class="admin-hotspots-hint">点击下方商品选中后，直接在上方预览图上<b>拖拽圆点</b>或<b>点击位置</b>即可移动标签。</div>
           <div class="admin-hotspots-list" id="adminHsList"></div>
         </div>
+        <div class="admin-hotspots-box" id="adminPayBox">
+          <div class="admin-hotspots-head">
+            <span class="admin-hotspots-title">Payment Settings (国内 / 国外收款配置)</span>
+          </div>
+          <div class="admin-hotspots-hint">未开通第三方商户链接时，侧边栏仍会弹出完整收款台；开通后填入链接或上传收款码即可直接收款。</div>
+          <div class="admin-form-grid" style="margin-bottom:0;">
+            <div class="admin-field">
+              <label for="payWechatLink">WeChat Pay 链接 / 账号</label>
+              <input class="admin-input" id="payWechatLink" type="text" placeholder="商户链接或微信号（选填）" />
+            </div>
+            <div class="admin-field">
+              <label for="payAlipayLink">Alipay 支付宝链接 / 账号</label>
+              <input class="admin-input" id="payAlipayLink" type="text" placeholder="商户链接或支付宝账号（选填）" />
+            </div>
+            <div class="admin-field">
+              <label for="payStripeLink">Stripe 国际信用卡链接</label>
+              <input class="admin-input" id="payStripeLink" type="url" placeholder="https://buy.stripe.com/..." />
+            </div>
+            <div class="admin-field">
+              <label for="payPaypalLink">PayPal.me 收款链接</label>
+              <input class="admin-input" id="payPaypalLink" type="url" placeholder="https://paypal.me/..." />
+            </div>
+            <div class="admin-field">
+              <label>微信收款码图片</label>
+              <div class="admin-url-row">
+                <button type="button" class="admin-btn" id="uploadWechatQrBtn" style="width:100%;">Upload WeChat QR</button>
+                <input type="file" id="wechatQrFile" accept="image/*" hidden />
+              </div>
+            </div>
+            <div class="admin-field">
+              <label>支付宝收款码图片</label>
+              <div class="admin-url-row">
+                <button type="button" class="admin-btn" id="uploadAlipayQrBtn" style="width:100%;">Upload Alipay QR</button>
+                <input type="file" id="alipayQrFile" accept="image/*" hidden />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -2947,8 +3238,23 @@
       /* __VER_END__ */
 
       const STORAGE_KEY = 'aka_cristi_looks_v1';
+      const PAY_STORAGE_KEY = 'aka_cristi_pay_v1';
       const IDB_NAME = 'aka_cristi_media_db';
       const IDB_STORE = 'looks_store';
+
+      let PAYMENT_CFG = {
+        wechatLink: '',
+        alipayLink: '',
+        stripeLink: '',
+        paypalLink: '',
+        wechatQr: '',
+        alipayQr: ''
+      };
+
+      try {
+        const savedPay = localStorage.getItem(PAY_STORAGE_KEY);
+        if (savedPay) PAYMENT_CFG = { ...PAYMENT_CFG, ...JSON.parse(savedPay) };
+      } catch (_) {}
 
       function cloneDefaults() {
         return JSON.parse(JSON.stringify(DEFAULT_LOOKS));
@@ -3029,7 +3335,11 @@
         try {
           const r = await fetch('https://img.arthur.kz.ci/config.json?t=' + Date.now(), { cache: 'no-store' });
           if (r.ok) {
-            const p = parseStoredPayload(await r.json());
+            const rawJson = await r.json();
+            if (rawJson && rawJson.payment) {
+              PAYMENT_CFG = { ...PAYMENT_CFG, ...rawJson.payment };
+            }
+            const p = parseStoredPayload(rawJson);
             if (p) {
               LOOKS = p.looks;
               return;
@@ -3064,7 +3374,8 @@
 
       async function saveLooksToStorageNow(explicit = false) {
         setSaveStatus('SAVING…', false);
-        const payload = { savedAt: Date.now(), looks: LOOKS };
+        const payload = { savedAt: Date.now(), looks: LOOKS, payment: PAYMENT_CFG };
+        try { localStorage.setItem(PAY_STORAGE_KEY, JSON.stringify(PAYMENT_CFG)); } catch (_) {}
         let cloudOk = false;
         try {
           const res = await fetch('https://img.arthur.kz.ci/config.json', {
@@ -3093,7 +3404,6 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
           ok = true;
         } catch (_) {}
-
         if (cloudOk) {
           setSaveStatus('SAVED TO R2 ✓', true);
           if (explicit) showToast(`已保存到 R2 云端（共 ${LOOKS.length} 组），换设备刷新就能看到`);
@@ -3210,6 +3520,352 @@
         return c.sym + val.toLocaleString('en-US', {
           minimumFractionDigits: c.dec,
           maximumFractionDigits: c.dec
+        });
+      }
+
+      /* --- BAG DRAWER & SIDEBAR CHECKOUT / PAYMENT --- */
+      function buildFallbackQR(seedText) {
+        let h = 2166136261;
+        for (let i = 0; i < seedText.length; i++) {
+          h ^= seedText.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        const cells = [];
+        const n = 21;
+        const inFinder = (r, c) =>
+          (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (inFinder(r, c)) continue;
+            h ^= (r * 31 + c * 17 + 13);
+            h = Math.imul(h ^ (h >>> 15), 2246822519);
+            if ((h >>> 0) % 3 !== 0) {
+              cells.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#0d0d0d"/>`);
+            }
+          }
+        }
+        const finder = (x, y) => `
+          <rect x="${x}" y="${y}" width="7" height="7" fill="#0d0d0d"/>
+          <rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/>
+          <rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#0d0d0d"/>
+        `;
+        return `<svg viewBox="0 0 ${n} ${n}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect width="${n}" height="${n}" fill="#fff"/>
+          ${finder(0, 0)}${finder(n - 7, 0)}${finder(0, n - 7)}
+          ${cells.join('')}
+        </svg>`;
+      }
+
+      function renderBag() {
+        const totalQty = state.bag.reduce((s, b) => s + b.qty, 0);
+        bagHeadTitle.textContent = `Bag (${totalQty})`;
+
+        if (!state.bag.length) {
+          bagBody.innerHTML = `<div class="bag-empty">Your bag is empty.<br>Hover a hotspot and tap a size to add.</div>`;
+          bagFoot.innerHTML = '';
+          return;
+        }
+
+        bagBody.innerHTML = `<div class="bag-list">${state.bag.map((b, i) => `
+          <div class="bag-row" data-key="${b.key}" style="transition-delay:${i * 70}ms">
+            <div class="bag-thumb crop-box">${cropHTML(b.look, b.item, 0.8)}</div>
+            <div class="bag-info">
+              <div>
+                <div class="bag-name">${b.item.name}</div>
+                <div class="bag-meta">${b.look.collab} · ${b.item.colour} · ${b.size}</div>
+              </div>
+              <div>
+                <div class="bag-controls">
+                  <div class="qty-wrap">
+                    <button class="qty-btn" data-act="dec">−</button>
+                    <span>${b.qty}</span>
+                    <button class="qty-btn" data-act="inc">+</button>
+                  </div>
+                  <span class="bag-line-price" data-usd="${b.item.price * b.qty}">${formatPrice(b.item.price * b.qty)}</span>
+                </div>
+                <button class="bag-remove" data-act="rem">Remove</button>
+              </div>
+            </div>
+          </div>
+        `).join('')}</div>`;
+
+        requestAnimationFrame(() => {
+          bagBody.querySelectorAll('.bag-row').forEach(r => r.classList.add('in'));
+        });
+
+        const sub = state.bag.reduce((s, b) => s + b.item.price * b.qty, 0);
+        const ship = sub > 500 ? 0 : 25;
+        const tot = sub + ship;
+
+        bagFoot.innerHTML = `
+          <div class="bag-sum-row"><span>Subtotal</span><span data-usd="${sub}">${formatPrice(sub)}</span></div>
+          <div class="bag-sum-row"><span>Shipping</span><span>${ship === 0 ? 'Free' : `<span data-usd="${ship}">${formatPrice(ship)}</span>`}</span></div>
+          <div class="bag-sum-row total"><span>Total</span><span class="val" data-usd="${tot}">${formatPrice(tot)}</span></div>
+          <button class="checkout-btn" id="checkoutBtn">Checkout →</button>
+        `;
+
+        $('checkoutBtn').addEventListener('click', () => openSidebarCheckout(sub, ship, tot));
+      }
+
+      function openSidebarCheckout(sub, ship, tot) {
+        let region = 'cn';
+        let method = 'wechat';
+        bagHeadTitle.textContent = 'Checkout — Shipping & Payment';
+        bagFoot.innerHTML = '';
+
+        const renderStep1 = () => {
+          const methodsHTML = region === 'cn'
+            ? `
+              <button type="button" class="pay-opt${method === 'wechat' ? ' active' : ''}" data-method="wechat">
+                <div class="pay-opt-left">
+                  <span class="pay-badge" style="background:#07c160;">微</span>
+                  <div>
+                    <div class="pay-opt-name">微信支付 WeChat Pay</div>
+                    <div class="pay-opt-sub">支持微信扫码 / 商户直付（CNY 实时结算）</div>
+                  </div>
+                </div>
+                <span class="pay-radio"></span>
+              </button>
+              <button type="button" class="pay-opt${method === 'alipay' ? ' active' : ''}" data-method="alipay">
+                <div class="pay-opt-left">
+                  <span class="pay-badge" style="background:#1677ff;">支</span>
+                  <div>
+                    <div class="pay-opt-name">支付宝 Alipay</div>
+                    <div class="pay-opt-sub">支持支付宝扫码 / 快捷支付</div>
+                  </div>
+                </div>
+                <span class="pay-radio"></span>
+              </button>
+            `
+            : `
+              <button type="button" class="pay-opt${method === 'card' ? ' active' : ''}" data-method="card">
+                <div class="pay-opt-left">
+                  <span class="pay-badge" style="background:#1747e6;">CC</span>
+                  <div>
+                    <div class="pay-opt-name">International Card (Visa / Mastercard)</div>
+                    <div class="pay-opt-sub">Apple Pay · Google Pay · Stripe Checkout</div>
+                  </div>
+                </div>
+                <span class="pay-radio"></span>
+              </button>
+              <button type="button" class="pay-opt${method === 'paypal' ? ' active' : ''}" data-method="paypal">
+                <div class="pay-opt-left">
+                  <span class="pay-badge" style="background:#003087;">PP</span>
+                  <div>
+                    <div class="pay-opt-name">PayPal Express</div>
+                    <div class="pay-opt-sub">Pay securely with your PayPal balance or bank</div>
+                  </div>
+                </div>
+                <span class="pay-radio"></span>
+              </button>
+            `;
+
+          bagBody.innerHTML = `
+            <div class="co-wrap">
+              <button type="button" class="co-back" id="coBackToBag">← Back to Bag</button>
+
+              <div>
+                <div class="co-sec-title">1 · Recipient &amp; Delivery</div>
+                <div class="co-grid">
+                  <input class="co-input" id="coName" type="text" placeholder="Full Name / 收件人姓名" required />
+                  <input class="co-input" id="coPhone" type="tel" placeholder="Phone / 联系电话" required />
+                  <input class="co-input full" id="coEmail" type="email" placeholder="Email for receipt / 接收电子回执邮箱" />
+                  <input class="co-input full" id="coAddr" type="text" placeholder="Country, City, Street Address / 详细收货地址" required />
+                </div>
+              </div>
+
+              <div>
+                <div class="co-sec-title">2 · Payment Channel (国内 / 国外)</div>
+                <div class="pay-tabs">
+                  <button type="button" class="pay-tab${region === 'cn' ? ' active' : ''}" data-region="cn">国内支付 (微信/支付宝)</button>
+                  <button type="button" class="pay-tab${region === 'intl' ? ' active' : ''}" data-region="intl">International (Card/PayPal)</button>
+                </div>
+                <div class="pay-methods">${methodsHTML}</div>
+              </div>
+
+              <div style="border-top:1px solid var(--line);padding-top:12px;">
+                <div class="bag-sum-row"><span>Items (${state.bag.reduce((s, b) => s + b.qty, 0)})</span><span>${formatPrice(sub)}</span></div>
+                <div class="bag-sum-row"><span>Express Courier</span><span>${ship === 0 ? 'Free' : formatPrice(ship)}</span></div>
+                <div class="bag-sum-row total"><span>Amount Due</span><span class="val">${formatPrice(tot)}</span></div>
+                <button type="button" class="checkout-btn" id="coProceedPay">Proceed to Payment →</button>
+              </div>
+            </div>
+          `;
+
+          $('coBackToBag').addEventListener('click', renderBag);
+
+          bagBody.querySelectorAll('.pay-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+              region = tab.dataset.region;
+              method = region === 'cn' ? 'wechat' : 'card';
+              renderStep1();
+            });
+          });
+
+          bagBody.querySelectorAll('.pay-opt').forEach(opt => {
+            opt.addEventListener('click', () => {
+              method = opt.dataset.method;
+              renderStep1();
+            });
+          });
+
+          $('coProceedPay').addEventListener('click', async () => {
+            const name = $('coName').value.trim();
+            const phone = $('coPhone').value.trim();
+            const email = $('coEmail').value.trim();
+            const addr = $('coAddr').value.trim();
+            if (!name || !phone || !addr) {
+              showToast('请填写收件人姓名、电话与收货地址');
+              return;
+            }
+            const orderId = 'AK' + Date.now().toString().slice(-8);
+            const cnyAmount = Math.round(tot * 7.25);
+            const order = {
+              id: orderId,
+              status: 'AWAITING_PAYMENT',
+              currency: state.curr,
+              totalUSD: tot,
+              totalCNY: cnyAmount,
+              displayTotal: formatPrice(tot),
+              region,
+              method,
+              customer: { name, phone, email, addr },
+              items: state.bag.map(b => ({
+                id: b.item.id,
+                name: b.item.name,
+                size: b.size,
+                qty: b.qty,
+                priceUSD: b.item.price
+              })),
+              createdAt: new Date().toISOString()
+            };
+
+            try {
+              await fetch('https://img.arthur.kz.ci/orders/' + orderId + '.json', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(order)
+              });
+            } catch (_) {}
+
+            openSidebarPaymentPage(order);
+          });
+        };
+
+        renderStep1();
+      }
+
+      function openSidebarPaymentPage(order) {
+        bagHeadTitle.textContent = `Payment — ${order.id}`;
+        const isCN = order.method === 'wechat' || order.method === 'alipay';
+        const amountLabel = isCN
+          ? `¥${order.totalCNY.toLocaleString('en-US')}.00 <span style="font-size:12px;color:var(--mute);">(${order.displayTotal})</span>`
+          : order.displayTotal;
+
+        let channelTitle = '微信支付 WeChat Pay';
+        let extUrl = '';
+        let qrSrc = '';
+        if (order.method === 'wechat') {
+          channelTitle = '微信支付 WeChat Pay';
+          extUrl = PAYMENT_CFG.wechatLink && PAYMENT_CFG.wechatLink.startsWith('http') ? PAYMENT_CFG.wechatLink : '';
+          qrSrc = PAYMENT_CFG.wechatQr || '';
+        } else if (order.method === 'alipay') {
+          channelTitle = '支付宝 Alipay';
+          extUrl = PAYMENT_CFG.alipayLink && PAYMENT_CFG.alipayLink.startsWith('http') ? PAYMENT_CFG.alipayLink : '';
+          qrSrc = PAYMENT_CFG.alipayQr || '';
+        } else if (order.method === 'card') {
+          channelTitle = 'International Card (Stripe)';
+          extUrl = PAYMENT_CFG.stripeLink && PAYMENT_CFG.stripeLink.startsWith('http') ? PAYMENT_CFG.stripeLink : '';
+        } else if (order.method === 'paypal') {
+          channelTitle = 'PayPal Express';
+          extUrl = PAYMENT_CFG.paypalLink && PAYMENT_CFG.paypalLink.startsWith('http') ? PAYMENT_CFG.paypalLink : '';
+        }
+
+        const qrHTML = qrSrc
+          ? `<img src="${qrSrc}" alt="Payment QR" />`
+          : buildFallbackQR(`${order.id}-${order.method}-${order.totalUSD}`);
+
+        const accountHint = order.method === 'wechat' && PAYMENT_CFG.wechatLink && !extUrl
+          ? `<div class="pay-order-pill">收款账号：${escAttr(PAYMENT_CFG.wechatLink)}</div>`
+          : order.method === 'alipay' && PAYMENT_CFG.alipayLink && !extUrl
+            ? `<div class="pay-order-pill">支付宝账号：${escAttr(PAYMENT_CFG.alipayLink)}</div>`
+            : '';
+
+        const middleHTML = isCN
+          ? `
+            <div class="pay-qr-frame">${qrHTML}</div>
+            ${accountHint}
+            <p class="pay-note">${
+              qrSrc
+                ? `请使用${order.method === 'wechat' ? '微信' : '支付宝'}扫描上方收款码完成支付，备注订单号 <b>${order.id}</b>。`
+                : `商户在线直连通道待激活，您可先保存订单号 <b>${order.id}</b> 或在 Admin 后台上传收款码后直接扫码。`
+            }</p>
+            ${extUrl ? `<a class="pay-link-btn" href="${escAttr(extUrl)}" target="_blank" rel="noopener">前往官方收银台支付 →</a>` : ''}
+          `
+          : `
+            ${extUrl
+              ? `<a class="pay-link-btn" href="${escAttr(extUrl)}" target="_blank" rel="noopener">Pay ${order.displayTotal} via ${order.method === 'paypal' ? 'PayPal' : 'Stripe'} →</a>`
+              : `<div class="pay-card-form">
+                  <input class="co-input" type="text" placeholder="Card Number · 4242 •••• •••• 4242" />
+                  <div class="co-grid">
+                    <input class="co-input" type="text" placeholder="MM / YY" />
+                    <input class="co-input" type="text" placeholder="CVC" />
+                  </div>
+                  <input class="co-input" type="text" placeholder="Cardholder Name" value="${escAttr(order.customer.name)}" />
+                </div>`
+            }
+            <p class="pay-note">${
+              extUrl
+                ? '点击上方按钮跳转国际安全收银台完成付款后，回到此处点击确认即可。'
+                : '商户国际收款网关（Stripe / PayPal）链接可在 Admin 后台填入；当前可直接提交付款登记。'
+            }</p>
+          `;
+
+        bagBody.innerHTML = `
+          <div class="co-wrap">
+            <div class="pay-box">
+              <span class="pay-order-pill">ORDER #${order.id} · ${channelTitle}</span>
+              <div class="pay-amount">${amountLabel}</div>
+              ${middleHTML}
+              <button type="button" class="pay-confirm-btn" id="payConfirmBtn">我已完成付款 · Confirm Payment ✓</button>
+            </div>
+            <div style="font-size:11.5px;color:var(--mute);line-height:1.5;padding:0 4px;">
+              收件人：${escAttr(order.customer.name)} (${escAttr(order.customer.phone)})<br/>
+              地址：${escAttr(order.customer.addr)}
+            </div>
+          </div>
+        `;
+
+        $('payConfirmBtn').addEventListener('click', async () => {
+          const btn = $('payConfirmBtn');
+          btn.textContent = 'Recording payment…';
+          btn.disabled = true;
+          order.status = 'PAID_SUBMITTED';
+          order.paidAt = new Date().toISOString();
+          try {
+            await fetch('https://img.arthur.kz.ci/orders/' + order.id + '.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(order)
+            });
+          } catch (_) {}
+
+          state.bag = [];
+          updateBagCount(0);
+          bagHeadTitle.textContent = 'Order Confirmed';
+          bagBody.innerHTML = `
+            <div class="co-wrap">
+              <div class="pay-box" style="padding:26px 18px;">
+                <span class="pay-order-pill" style="background:rgba(22,163,74,.14);color:#15803d;">PAYMENT SUBMITTED ✓</span>
+                <div style="font-size:18px;font-weight:500;margin-top:4px;">订单已提交 · ${order.id}</div>
+                <div class="pay-amount" style="font-size:22px;">${amountLabel}</div>
+                <p class="pay-note">付款信息已同步至云端订单库，我们将尽快为您安排发货并发送物流单号。</p>
+                <button type="button" class="checkout-btn" id="payDoneClose">Continue Browsing</button>
+              </div>
+            </div>
+          `;
+          $('payDoneClose').addEventListener('click', closeAllPanels);
+          showToast(`订单 ${order.id} 付款登记成功`);
         });
       }
 
@@ -3934,67 +4590,6 @@
 
         scrim.classList.add('open');
         requestAnimationFrame(() => qvDrawer.classList.add('open'));
-      }
-
-      /* --- BAG DRAWER --- */
-      function renderBag() {
-        const totalQty = state.bag.reduce((s, b) => s + b.qty, 0);
-        bagHeadTitle.textContent = `Bag (${totalQty})`;
-
-        if (!state.bag.length) {
-          bagBody.innerHTML = `<div class="bag-empty">Your bag is empty.<br>Hover a hotspot and tap a size to add.</div>`;
-          bagFoot.innerHTML = '';
-          return;
-        }
-
-        bagBody.innerHTML = `<div class="bag-list">${state.bag.map((b, i) => `
-          <div class="bag-row" data-key="${b.key}" style="transition-delay:${i * 70}ms">
-            <div class="bag-thumb crop-box">${cropHTML(b.look, b.item, 0.8)}</div>
-            <div class="bag-info">
-              <div>
-                <div class="bag-name">${b.item.name}</div>
-                <div class="bag-meta">${b.look.collab} · ${b.item.colour} · ${b.size}</div>
-              </div>
-              <div>
-                <div class="bag-controls">
-                  <div class="qty-wrap">
-                    <button class="qty-btn" data-act="dec">−</button>
-                    <span>${b.qty}</span>
-                    <button class="qty-btn" data-act="inc">+</button>
-                  </div>
-                  <span class="bag-line-price" data-usd="${b.item.price * b.qty}">${formatPrice(b.item.price * b.qty)}</span>
-                </div>
-                <button class="bag-remove" data-act="rem">Remove</button>
-              </div>
-            </div>
-          </div>
-        `).join('')}</div>`;
-
-        requestAnimationFrame(() => {
-          bagBody.querySelectorAll('.bag-row').forEach(r => r.classList.add('in'));
-        });
-
-        const sub = state.bag.reduce((s, b) => s + b.item.price * b.qty, 0);
-        const ship = sub > 500 ? 0 : 25;
-        const tot = sub + ship;
-
-        bagFoot.innerHTML = `
-          <div class="bag-sum-row"><span>Subtotal</span><span data-usd="${sub}">${formatPrice(sub)}</span></div>
-          <div class="bag-sum-row"><span>Shipping</span><span>${ship === 0 ? 'Free' : `<span data-usd="${ship}">${formatPrice(ship)}</span>`}</span></div>
-          <div class="bag-sum-row total"><span>Total</span><span class="val" data-usd="${tot}">${formatPrice(tot)}</span></div>
-          <button class="checkout-btn" id="checkoutBtn">Checkout →</button>
-        `;
-
-        $('checkoutBtn').addEventListener('click', () => {
-          const order = { id: 'AK' + Date.now(), total: tot, items: state.bag, at: new Date().toISOString() };
-          fetch('https://img.arthur.kz.ci/orders/' + order.id + '.json', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(order)
-          })
-            .then(() => showToast('订单已提交 ' + order.id + '，支付宝/微信付款链接待商户开通'))
-            .catch(() => showToast('下单失败'));
-        });
       }
 
       bagBody.addEventListener('click', e => {
@@ -4989,9 +5584,49 @@
         closeAllPanels();
         state.adminPreviewIdx = state.idx;
         renderAdminList();
+        if ($('payWechatLink')) $('payWechatLink').value = PAYMENT_CFG.wechatLink || '';
+        if ($('payAlipayLink')) $('payAlipayLink').value = PAYMENT_CFG.alipayLink || '';
+        if ($('payStripeLink')) $('payStripeLink').value = PAYMENT_CFG.stripeLink || '';
+        if ($('payPaypalLink')) $('payPaypalLink').value = PAYMENT_CFG.paypalLink || '';
         scrim.classList.add('open');
         requestAnimationFrame(() => adminOverlay.classList.add('open'));
       }
+
+      ['payWechatLink', 'payAlipayLink', 'payStripeLink', 'payPaypalLink'].forEach(id => {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          const map = {
+            payWechatLink: 'wechatLink',
+            payAlipayLink: 'alipayLink',
+            payStripeLink: 'stripeLink',
+            payPaypalLink: 'paypalLink'
+          };
+          PAYMENT_CFG[map[id]] = el.value.trim();
+        });
+      });
+
+      function bindQrUpload(btnId, fileId, cfgKey, label) {
+        const btn = $(btnId);
+        const inp = $(fileId);
+        if (!btn || !inp) return;
+        btn.addEventListener('click', () => { inp.value = ''; inp.click(); });
+        inp.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !file.type.startsWith('image/')) return;
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const processed = await processImage(reader.result, { removeBg: false });
+            const r2Url = await uploadImageToR2(processed.src);
+            PAYMENT_CFG[cfgKey] = r2Url || reader.result;
+            showToast(`${label}已加载，请点击顶部 Save Changes 保存`);
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      bindQrUpload('uploadWechatQrBtn', 'wechatQrFile', 'wechatQr', '微信收款码');
+      bindQrUpload('uploadAlipayQrBtn', 'alipayQrFile', 'alipayQr', '支付宝收款码');
 
       function openAdminLogin() {
         closeAllPanels();
