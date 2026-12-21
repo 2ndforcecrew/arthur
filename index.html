@@ -2858,7 +2858,7 @@
     <div class="index-grid" id="indexGrid"></div>
   </section>
 
-  <!-- ADMIN OVERLAY -->
+  <section id="siteVideoSection" style="display:none;padding:40px 20px;background:#000;color:#fff;"><h2 style="font-size:28px;">VIDEO</h2><video id="siteVideo" controls playsinline style="width:100%;max-height:80vh;background:#111;"></video></section><!-- ADMIN OVERLAY -->
   <section class="admin-overlay" id="adminOverlay" aria-hidden="true">
     <div class="admin-head">
       <div class="admin-title-wrap">
@@ -2944,7 +2944,7 @@
           <div class="admin-hotspots-hint">点击下方商品选中后，直接在上方预览图上<b>拖拽圆点</b>或<b>点击位置</b>即可移动标签。</div>
           <div class="admin-hotspots-list" id="adminHsList"></div>
         </div>
-        <div class="admin-hotspots-box" id="adminPayBox">
+        <div class="admin-hotspots-box" id="adminVideoBox"><div class="admin-hotspots-head"><span class="admin-hotspots-title">Video Upload / 视频上传</span></div><div class="admin-hotspots-hint">上传 MP4/WebM 到 R2，保存后首页底部播放最新视频。</div><div class="admin-url-row"><button type="button" class="admin-btn primary" id="uploadVideoBtn" style="width:100%;font-size:16px;">Upload Video</button><input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime" hidden /></div><div id="adminVideoList" style="font-size:16px;margin-top:10px;"></div></div><div class="admin-hotspots-box" id="adminPayBox">
           <div class="admin-hotspots-head">
             <span class="admin-hotspots-title">Payment Settings (国内 / 国外收款配置)</span>
           </div>
@@ -5971,5 +5971,33 @@
       })();
     })();
   </script>
-</body>
+<script>
+(function(){
+ let videos=[];
+ async function loadVideos(){try{const r=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});const c=await r.json();videos=c.videos||[];}catch(e){videos=[]}
+  const list=document.getElementById('adminVideoList'); if(list) list.innerHTML=videos.map((v,i)=>'<div style="margin:8px 0;"><video src="'+v.url+'" controls style="width:100%;max-height:220px;"></video><div>'+(v.name||v.url)+'</div><button type="button" class="admin-btn" data-del-video="'+i+'">Remove</button></div>').join('')||'暂无视频';
+  const sec=document.getElementById('siteVideoSection'),vid=document.getElementById('siteVideo');
+  if(videos.length&&sec&&vid){sec.style.display='block';vid.src=videos[0].url;}
+  document.querySelectorAll('[data-del-video]').forEach(b=>b.onclick=async()=>{videos.splice(+b.dataset.delVideo,1);await saveVideos();loadVideos();});
+ }
+ async function saveVideos(){const r=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});let c={};try{c=await r.json()}catch(e){} c.videos=videos;
+  const res=await fetch('https://img.arthur.kz.ci/config.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
+  if(!res.ok) throw new Error('save config failed '+res.status);
+  const back=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});const bc=await back.json();
+  if(!bc.videos||bc.videos.length!==videos.length) throw new Error('readback mismatch');}
+ document.addEventListener('DOMContentLoaded',()=>{
+  loadVideos();
+  const btn=document.getElementById('uploadVideoBtn'),file=document.getElementById('videoFile');
+  if(btn&&file){btn.onclick=()=>file.click();
+   file.onchange=async()=>{const f=file.files[0];if(!f)return;btn.textContent='Uploading...';btn.disabled=true;
+    try{const ext=(f.name.split('.').pop()||'mp4').toLowerCase();const key='videos/'+Date.now()+'.'+ext;
+     const res=await fetch('https://img.arthur.kz.ci/'+key,{method:'PUT',headers:{'Content-Type':f.type||'video/mp4'},body:f});
+     if(!res.ok) throw new Error('upload failed '+res.status);
+     videos.unshift({url:'https://img.arthur.kz.ci/'+key,name:f.name,uploadedAt:new Date().toISOString()});
+     await saveVideos();await loadVideos();btn.textContent='Uploaded ✓';}
+    catch(e){alert('视频上传失败：'+e.message);btn.textContent='Upload Video';}
+    btn.disabled=false;file.value='';};}
+ });
+})();
+</script></body>
 </html>
