@@ -3751,12 +3751,6 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(order)
               });
-              try{
-                let idx=[]; const ir=await fetch('https://img.arthur.kz.ci/orders/index.json?t='+Date.now(),{cache:'no-store'});
-                if(ir.ok) idx=await ir.json();
-                idx.unshift(order); idx=idx.slice(0,200);
-                await fetch('https://img.arthur.kz.ci/orders/index.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(idx)});
-              }catch(_){}
             } catch (_) {}
 
             openSidebarPaymentPage(order);
@@ -6038,7 +6032,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  async function loadOrders(){
   const el=document.getElementById('adminOrdersList'); if(!el) return;
   try{
-   const r=await fetch('https://img.arthur.kz.ci/orders/index.json?t='+Date.now(),{cache:'no-store'});
+   let tok=localStorage.getItem('arthurAdminToken')||''; if(!tok){tok=prompt('输入管理员 token（订单管理）')||''; if(tok)localStorage.setItem('arthurAdminToken',tok);} const r=await fetch('https://img.arthur.kz.ci/orders/index.json?t='+Date.now(),{cache:'no-store',headers:{'x-admin-token':tok}}); if(r.status===401){localStorage.removeItem('arthurAdminToken'); el.textContent='token 错误，刷新重试'; return;}
    const orders=r.ok?await r.json():[];
    if(!orders.length){el.textContent='暂无订单（新订单会自动出现）';return;}
    el.innerHTML=orders.map((o,i)=>'<div style="border:1px solid #ddd;padding:10px;margin:8px 0;">'
@@ -6050,8 +6044,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     +'<button type="button" class="admin-btn" data-order-status="'+i+':CANCELLED">Cancel</button></div>').join('');
    el.querySelectorAll('[data-order-status]').forEach(b=>b.onclick=async()=>{
      const [i,st]=b.dataset.orderStatus.split(':'); orders[+i].status=st;
-     await fetch('https://img.arthur.kz.ci/orders/index.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(orders)});
-     await fetch('https://img.arthur.kz.ci/orders/'+orders[+i].id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(orders[+i])});
+     await fetch('https://img.arthur.kz.ci/orders/index.json',{method:'PUT',headers:{'Content-Type':'application/json','x-admin-token':localStorage.getItem('arthurAdminToken')||''},body:JSON.stringify(orders)});
+     await fetch('https://img.arthur.kz.ci/orders/'+orders[+i].id+'.json',{method:'PUT',headers:{'Content-Type':'application/json','x-admin-token':localStorage.getItem('arthurAdminToken')||''},body:JSON.stringify(orders[+i])});
      loadOrders();
    });
   }catch(e){el.textContent='订单加载失败：'+e.message;}
