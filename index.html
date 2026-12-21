@@ -5386,7 +5386,7 @@
              const res=await fetch('https://img.arthur.kz.ci/'+key,{method:'PUT',headers:{'Content-Type':file.type},body:file});
              if(!res.ok){showToast('Video upload failed');return;}
              const cr=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});let c={};try{c=await cr.json()}catch(e){}
-             c.videos=[{url:'https://img.arthur.kz.ci/'+key,name:file.name,uploadedAt:new Date().toISOString()},...(c.videos||[])];
+             
              await fetch('https://img.arthur.kz.ci/config.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
              LOOKS[idx].video='https://img.arthur.kz.ci/'+key; syncLookbookAfterMutation(idx); renderAdminList(); showToast('Video uploaded to this look');})();
             return;
@@ -5492,7 +5492,7 @@
           if(!res.ok){showToast('Video upload failed');return;}
           const vurl='https://img.arthur.kz.ci/'+key;
           const cr=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});let c={};try{c=await cr.json()}catch(e){}
-          c.videos=[{url:vurl,name:f.name,uploadedAt:new Date().toISOString()},...(c.videos||[])];
+          
           await fetch('https://img.arthur.kz.ci/config.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
           processed={src:DEFAULT_LOOKS[0].img,box:null,video:vurl}; state.newVideoFile=null;
         } else {
