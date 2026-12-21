@@ -5042,7 +5042,7 @@
               </div>
               <div class="admin-card-btns">
                 <button type="button" class="admin-btn primary" data-act="upload">Upload File</button>
-                <input type="file" accept="image/*" data-file="${i}" hidden />
+                <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" data-file="${i}" hidden />
                 <button type="button" class="admin-btn" data-act="removebg">Remove BG</button>
                 <button type="button" class="admin-btn" data-act="savepng">Save PNG</button>
                 <button type="button" class="admin-btn" data-act="preview">Preview</button>
@@ -5374,8 +5374,19 @@
         if (e.target.matches('input[type="file"]')) {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
+          if (file.type.startsWith('video/')) {
+            (async()=>{showToast('Uploading video...');
+             const ext=(file.name.split('.').pop()||'mp4').toLowerCase();const key='videos/'+Date.now()+'.'+ext;
+             const res=await fetch('https://img.arthur.kz.ci/'+key,{method:'PUT',headers:{'Content-Type':file.type},body:file});
+             if(!res.ok){showToast('Video upload failed');return;}
+             const cr=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});let c={};try{c=await cr.json()}catch(e){}
+             c.videos=[{url:'https://img.arthur.kz.ci/'+key,name:file.name,uploadedAt:new Date().toISOString()},...(c.videos||[])];
+             await fetch('https://img.arthur.kz.ci/config.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
+             showToast('Video uploaded');})();
+            return;
+          }
           if (!file.type.startsWith('image/')) {
-            showToast('Please select an image file');
+            showToast('Please select an image or video file');
             return;
           }
           const reader = new FileReader();
@@ -6044,15 +6055,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   const el=document.getElementById('adminOrdersList'); if(!el) return;
   try{
    
-   const orders=r.ok?await r.json():[];
+   const r=await fetch('https://img.arthur.kz.ci/orders/index.json?t='+Date.now(),{cache:'no-store'}); const orders=r.ok?await r.json():[];
    if(!orders.length){el.textContent='暂无订单（新订单会自动出现）';return;}
-   el.innerHTML=orders.map((o,i)=>'<div style="border:1px solid #ddd;padding:10px;margin:8px 0;">'
-    +'<b>'+o.id+'</b> · '+(o.status||'')+' · ¥'+(o.totalCNY||'')+' / $'+(o.totalUSD||'')+' · '+(o.method||'')+'<br>'
-    +(o.customer?((o.customer.name||'')+' '+(o.customer.phone||'')+' '+(o.customer.email||'')+'<br>'+(o.customer.addr||'')):'')+'<br>'
-    +((o.items||[]).map(it=>it.name+' x'+it.qty).join(', '))+'<br><small>'+(o.createdAt||'')+'</small><br>'
-    +'<button type="button" class="admin-btn" data-order-status="'+i+':PAID">Mark Paid</button> '
-    +'<button type="button" class="admin-btn" data-order-status="'+i+':SHIPPED">Shipped</button> '
-    +'<button type="button" class="admin-btn" data-order-status="'+i+':CANCELLED">Cancel</button></div>').join('');
+   el.innerHTML='<div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;font-size:16px;"><thead><tr>'+['订单号','状态','金额','方式','客户','电话','商品','时间','操作'].map(h=>'<th style="border:1px solid #ddd;padding:8px;text-align:left;background:#111;color:#fff;">'+h+'</th>').join('')+'</tr></thead><tbody>'
+    +orders.map((o,i)=>'<tr>'+[o.id,o.status||'','¥'+(o.totalCNY||''),o.method||'',o.customer?o.customer.name||'':'',o.customer?o.customer.phone||'':'',(o.items||[]).map(it=>it.name+' x'+it.qty).join(', '),(o.createdAt||'').slice(0,16)].map(v=>'<td style="border:1px solid #ddd;padding:8px;">'+v+'</td>').join('')
+    +'<td style="border:1px solid #ddd;padding:8px;white-space:nowrap;"><button type="button" class="admin-btn" data-order-status="'+i+':PAID">已付款</button> <button type="button" class="admin-btn" data-order-status="'+i+':SHIPPED">已发货</button> <button type="button" class="admin-btn" data-order-status="'+i+':CANCELLED">取消</button></td></tr>').join('')
+    +'</tbody></table></div>';
    el.querySelectorAll('[data-order-status]').forEach(b=>b.onclick=async()=>{
      const [i,st]=b.dataset.orderStatus.split(':'); orders[+i].status=st;
      await fetch('https://img.arthur.kz.ci/orders/index.json',{method:'PUT',headers:{'Content-Type':'application/json',},body:JSON.stringify(orders)});
