@@ -3430,11 +3430,11 @@
       let LOOKS = loadInitialLooks();
 
       const CURRENCIES = {
-        RMB: { sym: '¥', rate: 7.25, dec: 0 },
-        USD: { sym: '$', rate: 1, dec: 2 },
-        EUR: { sym: '€', rate: 0.92, dec: 2 },
-        GBP: { sym: '£', rate: 0.79, dec: 2 },
-        JPY: { sym: '¥', rate: 151, dec: 0 }
+        RMB: { sym: '¥', rate: 1, dec: 0 },
+        USD: { sym: '$', rate: 0.138, dec: 2 },
+        EUR: { sym: '€', rate: 0.127, dec: 2 },
+        GBP: { sym: '£', rate: 0.109, dec: 2 },
+        JPY: { sym: '¥', rate: 20.8, dec: 0 }
       };
 
       function getAllItems() {
@@ -3735,7 +3735,7 @@
               return;
             }
             const orderId = 'AK' + Date.now().toString().slice(-8);
-            const cnyAmount = Math.round(tot * 7.25);
+            const cnyAmount = Math.round(tot);
             const order = {
               id: orderId,
               status: 'AWAITING_PAYMENT',
