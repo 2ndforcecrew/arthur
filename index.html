@@ -1545,9 +1545,7 @@
     .pay-qr-frame svg {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: center 62%;
-      transform: scale(1.9);
+      object-fit: contain;
       display: block;
     }
 
@@ -6002,5 +6000,27 @@
     btn.disabled=false;file.value='';};}
  });
 })();
+</script><script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const obs=new MutationObserver(()=>{
+  document.querySelectorAll('.pay-qr-frame img:not([data-trimmed])').forEach(img=>{
+   img.dataset.trimmed='1';
+   const im=new Image(); im.crossOrigin='anonymous';
+   im.onload=()=>{try{
+     const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+     const x=c.getContext('2d');x.drawImage(im,0,0);
+     const d=x.getImageData(0,0,c.width,c.height).data;
+     let minX=c.width,minY=c.height,maxX=0,maxY=0;
+     for(let yy=0;yy<c.height;yy++)for(let xx=0;xx<c.width;xx++){const i=(yy*c.width+xx)*4;if(d[i]<200||d[i+1]<200||d[i+2]<200){if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(yy<minY)minY=yy;if(yy>maxY)maxY=yy;}}
+     if(maxX>minX&&maxY>minY){const pad=10;minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(c.width,maxX+pad);maxY=Math.min(c.height,maxY+pad);
+      const o=document.createElement('canvas');o.width=maxX-minX;o.height=maxY-minY;
+      o.getContext('2d').drawImage(c,minX,minY,o.width,o.height,0,0,o.width,o.height);
+      img.src=o.toDataURL('image/png');}
+   }catch(e){}};
+   im.src=img.src;
+  });
+ });
+ obs.observe(document.body,{childList:true,subtree:true});
+});
 </script></body>
 </html>
