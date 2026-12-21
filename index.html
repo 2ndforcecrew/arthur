@@ -6126,7 +6126,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </script><script>
 document.addEventListener('DOMContentLoaded',async()=>{
  try{const r=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});const c=await r.json();
-  if(c.videos&&c.videos.length){const card=document.getElementById('homeVideoCard');const v=document.getElementById('homeVideo');v.src=c.videos[0].url;card.style.display='block';v.play().catch(()=>{});}
+  if(c.videos&&c.videos.length){const card=document.getElementById('homeVideoCard');const v=document.getElementById('homeVideo');v.src=c.videos[0].url;card.style.display='none';v.play().catch(()=>{});}
  }catch(e){}
 });
 </script><script>
@@ -6139,12 +6139,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   // reorder via localStorage config? use global LOOKS if exposed
   if(window.__reorderLooks) window.__reorderLooks(dragIdx,to);
   dragIdx=null;});
-});
-</script><script>
-document.addEventListener('DOMContentLoaded',()=>{
- const b=document.createElement('button');b.textContent='🔊 声音';b.style.cssText='position:fixed;right:24px;bottom:24px;z-index:60;font-size:16px;padding:10px 16px;background:#111;color:#fff;border:0;cursor:pointer;';
- b.onclick=()=>{document.querySelectorAll('video').forEach(v=>{v.muted=false;v.volume=1;v.play().catch(()=>{});});b.textContent='🔊 已开声音';};
- document.body.appendChild(b);
 });
 </script></body>
 </html>
