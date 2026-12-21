@@ -2574,7 +2574,7 @@
       position: absolute;
       right: var(--pad);
       bottom: var(--pad);
-      font-size: clamp(24px, 3vw, 42px);
+      font-size: clamp(72px, 14vw, 180px);
       font-weight: 200;
       letter-spacing: -.04em;
       font-variant-numeric: tabular-nums;
@@ -3039,7 +3039,7 @@
   <!-- LOADER -->
   <div class="loader" id="loader">
     <div class="loader-word" id="loaderWord"></div>
-    <div class="loader-num" id="loaderNum">000</div>
+    <div class="loader-num" id="loaderNum">0%</div><div style="position:absolute;left:0;bottom:0;height:4px;background:#e10600;width:var(--load,0%);transition:width .1s linear;"></div>
   </div>
 
   <!-- CUSTOM CURSOR -->
@@ -5961,7 +5961,7 @@
           const t = Math.min(1, (now - start) / dur);
           const ease = 1 - Math.pow(1 - t, 3);
           const val = Math.round(ease * 100);
-          loaderNum.textContent = String(val).padStart(3, '0');
+          loaderNum.textContent = val + '%'; loader.style.setProperty('--load', val + '%');
           if (t < 1) {
             requestAnimationFrame(countTick);
           } else {
