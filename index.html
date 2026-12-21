@@ -3595,12 +3595,12 @@
         });
 
         const sub = state.bag.reduce((s, b) => s + b.item.price * b.qty, 0);
-        const ship = sub > 500 ? 0 : 25;
-        const tot = sub + ship;
+        const ship = 0;
+        const tot = sub;
 
         bagFoot.innerHTML = `
           <div class="bag-sum-row"><span>Subtotal</span><span data-usd="${sub}">${formatPrice(sub)}</span></div>
-          <div class="bag-sum-row"><span>Shipping</span><span>${ship === 0 ? 'Free' : `<span data-usd="${ship}">${formatPrice(ship)}</span>`}</span></div>
+          <div class="bag-sum-row"><span>Shipping</span><span>国内免邮 / Intl $25</span></div>
           <div class="bag-sum-row total"><span>Total</span><span class="val" data-usd="${tot}">${formatPrice(tot)}</span></div>
           <button class="checkout-btn" id="checkoutBtn">Checkout →</button>
         `;
@@ -3615,6 +3615,8 @@
         bagFoot.innerHTML = '';
 
         const renderStep1 = () => {
+          ship = region === 'cn' ? 0 : (sub > 500 ? 0 : 25);
+          tot = sub + ship;
           const methodsHTML = region === 'cn'
             ? `
               <button type="button" class="pay-opt${method === 'wechat' ? ' active' : ''}" data-method="wechat">
@@ -3686,7 +3688,7 @@
 
               <div style="border-top:1px solid var(--line);padding-top:12px;">
                 <div class="bag-sum-row"><span>Items (${state.bag.reduce((s, b) => s + b.qty, 0)})</span><span>${formatPrice(sub)}</span></div>
-                <div class="bag-sum-row"><span>Express Courier</span><span>${ship === 0 ? 'Free' : formatPrice(ship)}</span></div>
+                <div class="bag-sum-row"><span>${region === 'cn' ? '国内快递（免邮）' : 'Express Courier'}</span><span>${ship === 0 ? 'Free' : formatPrice(ship)}</span></div>
                 <div class="bag-sum-row total"><span>Amount Due</span><span class="val">${formatPrice(tot)}</span></div>
                 <button type="button" class="checkout-btn" id="coProceedPay">Proceed to Payment →</button>
               </div>
