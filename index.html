@@ -5994,7 +5994,7 @@
  async function loadVideos(){try{const r=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});const c=await r.json();videos=c.videos||[];}catch(e){videos=[]}
   const list=document.getElementById('adminVideoList'); if(list) list.innerHTML=videos.map((v,i)=>'<div style="margin:8px 0;"><video src="'+v.url+'" controls style="width:100%;max-height:220px;"></video><div>'+(v.name||v.url)+'</div><button type="button" class="admin-btn" data-del-video="'+i+'">Remove</button></div>').join('')||'暂无视频';
   const sec=document.getElementById('siteVideoSection'),vid=document.getElementById('siteVideo');
-  if(videos.length&&sec&&vid){sec.style.display='block';vid.src=videos[0].url;}
+  if(videos.length&&vid){vid.src=videos[0].url;}
   document.querySelectorAll('[data-del-video]').forEach(b=>b.onclick=async()=>{videos.splice(+b.dataset.delVideo,1);await saveVideos();loadVideos();});
  }
  async function saveVideos(){const r=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});let c={};try{c=await r.json()}catch(e){} c.videos=videos;
