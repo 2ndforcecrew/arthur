@@ -6097,11 +6097,14 @@ document.addEventListener('DOMContentLoaded',()=>{
  const orders=document.getElementById('adminOrdersBox');
  if(listPane&&orders) listPane.prepend(orders);
  const sections={orders:orders,images:document.getElementById('adminList'),video:document.getElementById('adminVideoBox'),payment:document.getElementById('adminPayBox')};
- document.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.onclick=()=>{
-   document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b===btn));
-   const el=sections[btn.dataset.adminTab];
-   if(btn.dataset.adminTab==='orders'){window.open('/orders.html','_blank');return;} if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
- });
+ const addForm=document.getElementById('adminAddForm');
+ const groups={orders:[orders],images:[addForm,sections.images],video:[sections.video],payment:[sections.payment]};
+ function showTab(tab){
+   document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
+   Object.entries(groups).forEach(([k,els])=>els.forEach(el=>{if(el) el.style.display=(k===tab?'':'none');}));
+ }
+ document.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.onclick=()=>showTab(btn.dataset.adminTab));
+ showTab('images');
 });
 </script><script>
 document.addEventListener('DOMContentLoaded',()=>{
