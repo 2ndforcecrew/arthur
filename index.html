@@ -6126,7 +6126,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </script><script>
 document.addEventListener('DOMContentLoaded',async()=>{
  try{const r=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});const c=await r.json();
-  if(c.videos&&c.videos.length){const card=document.getElementById('homeVideoCard');const v=document.getElementById('homeVideo');v.src=c.videos[0].url;card.style.display='none';v.play().catch(()=>{});}
+  if(c.videos&&c.videos.length){const card=document.getElementById('homeVideoCard');const v=document.getElementById('homeVideo');v.src=c.videos[0].url;card.style.display='block';v.play().catch(()=>{}); card.onclick=()=>{v.muted=false;v.volume=1;v.play();};}
  }catch(e){}
 });
 </script><script>
