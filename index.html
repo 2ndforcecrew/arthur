@@ -6140,5 +6140,5 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(window.__reorderLooks) window.__reorderLooks(dragIdx,to);
   dragIdx=null;});
 });
-</script></body>
+</script><script>document.addEventListener('pointerdown',()=>document.querySelectorAll('video').forEach(v=>{v.muted=false;v.volume=1;v.play().catch(()=>{})}),{once:true});</script></body>
 </html>
