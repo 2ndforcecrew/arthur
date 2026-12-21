@@ -3628,7 +3628,7 @@
         bagFoot.innerHTML = '';
 
         const renderStep1 = () => {
-          ship = region === 'cn' ? 0 : (sub > 500 ? 0 : 25);
+          ship = region === 'cn' ? 0 : (sub > 3625 ? 0 : 180);
           tot = sub + ship;
           const methodsHTML = region === 'cn'
             ? `
