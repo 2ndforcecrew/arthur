@@ -4038,7 +4038,7 @@
         img.src = look.video || look.img;
         img.alt = look.collab;
         img.draggable = false;
-        if(look.video){img.autoplay=true;img.muted=true;img.loop=true;img.playsInline=true;img.controls=true;img.onloadeddata=()=>layoutLayer(layer,look);img.play().catch(()=>{}); img.onclick=()=>{img.muted=false;img.volume=1;img.play();};}
+        if(look.video){img.autoplay=true;img.muted=false;img.loop=true;img.playsInline=true;img.controls=true;img.onloadeddata=()=>layoutLayer(layer,look);img.play().catch(()=>{}); img.onclick=()=>{img.muted=false;img.volume=1;img.play();};}
         else img.onload = () => layoutLayer(layer, look);
 
         const hit = document.createElement('div');
