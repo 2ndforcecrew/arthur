@@ -4033,12 +4033,13 @@
         const shadow = document.createElement('div');
         shadow.className = 'fig-shadow';
 
-        const img = document.createElement('img');
+        const img = document.createElement(look.video ? 'video' : 'img');
         img.className = 'fig-img';
-        img.src = look.img;
+        img.src = look.video || look.img;
         img.alt = look.collab;
         img.draggable = false;
-        img.onload = () => layoutLayer(layer, look);
+        if(look.video){img.autoplay=true;img.muted=true;img.loop=true;img.playsInline=true;img.controls=true;img.onloadeddata=()=>layoutLayer(layer,look);img.play().catch(()=>{});}
+        else img.onload = () => layoutLayer(layer, look);
 
         const hit = document.createElement('div');
         hit.className = 'hit';
@@ -5386,7 +5387,7 @@
              const cr=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});let c={};try{c=await cr.json()}catch(e){}
              c.videos=[{url:'https://img.arthur.kz.ci/'+key,name:file.name,uploadedAt:new Date().toISOString()},...(c.videos||[])];
              await fetch('https://img.arthur.kz.ci/config.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
-             showToast('Video uploaded');})();
+             LOOKS[idx].video='https://img.arthur.kz.ci/'+key; syncLookbookAfterMutation(idx); renderAdminList(); showToast('Video uploaded to this look');})();
             return;
           }
           if (!file.type.startsWith('image/')) {
@@ -5506,7 +5507,7 @@
           collab,
           short: collab.split('×')[0].trim().toUpperCase(),
           season,
-          img: processed.src,
+          img: processed.src, video: processed.video || '',
           box: processed.box,
           items: [
             {
