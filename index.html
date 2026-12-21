@@ -4842,7 +4842,7 @@
         pvImg.onerror = () => {
           $('adminPvDims').textContent = 'Image error';
         };
-        pvImg.src = look.img;
+        if(look.video){pvImg.style.display='none';let pv=document.getElementById('adminPvVideo');if(!pv){pv=document.createElement('video');pv.id='adminPvVideo';pv.controls=true;pv.autoplay=true;pv.muted=true;pv.loop=true;pv.playsInline=true;pv.style.cssText='width:100%;height:100%;object-fit:contain;';pvImg.parentNode.appendChild(pv);}pv.style.display='block';pv.src=look.video;pv.play().catch(()=>{});$('adminPvDims').textContent='Video';}else{pvImg.style.display='';const pv=document.getElementById('adminPvVideo');if(pv)pv.style.display='none';pvImg.src=look.img;}
 
         adminList.querySelectorAll('.admin-card').forEach((c, i) => {
           c.classList.toggle('selected', i === idx);
