@@ -4804,6 +4804,7 @@
         });
       }
 
+      window.__reorderLooks=(from,to)=>{const [m]=LOOKS.splice(from,1);LOOKS.splice(to,0,m);LOOKS.forEach((l,i)=>{l.id=i;l.num=String(i+1).padStart(2,'0');});syncLookbookAfterMutation(to);renderAdminList();showToast('顺序已更新');};
       function syncLookbookAfterMutation(targetIdx = state.idx) {
         renumberLooks();
         saveLooksToStorage();
@@ -5027,7 +5028,7 @@
       function renderAdminList() {
         adminBadge.textContent = `${LOOKS.length} LOOK${LOOKS.length === 1 ? '' : 'S'}`;
         adminList.innerHTML = LOOKS.map((l, i) => `
-          <div class="admin-card${i === state.adminPreviewIdx ? ' selected' : ''}" data-idx="${i}">
+          <div class="admin-card${i === state.adminPreviewIdx ? ' selected' : ''}" data-idx="${i}" draggable="true" title="拖动排序">
             <div class="admin-thumb" data-drop="${i}" title="Drag & drop an image here">
               <span class="admin-thumb-num">${l.num}</span>
               <img src="${l.img}" alt="${l.collab}" />
@@ -6127,6 +6128,17 @@ document.addEventListener('DOMContentLoaded',async()=>{
  try{const r=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'});const c=await r.json();
   if(c.videos&&c.videos.length){const card=document.getElementById('homeVideoCard');const v=document.getElementById('homeVideo');v.src=c.videos[0].url;card.style.display='block';v.play().catch(()=>{});}
  }catch(e){}
+});
+</script><script>
+document.addEventListener('DOMContentLoaded',()=>{
+ let dragIdx=null;
+ document.addEventListener('dragstart',e=>{const c=e.target.closest('.admin-card');if(c)dragIdx=+c.dataset.idx;});
+ document.addEventListener('dragover',e=>{if(e.target.closest('.admin-card'))e.preventDefault();});
+ document.addEventListener('drop',e=>{const c=e.target.closest('.admin-card');if(!c||dragIdx===null)return;e.preventDefault();
+  const to=+c.dataset.idx; if(to===dragIdx)return;
+  // reorder via localStorage config? use global LOOKS if exposed
+  if(window.__reorderLooks) window.__reorderLooks(dragIdx,to);
+  dragIdx=null;});
 });
 </script></body>
 </html>
