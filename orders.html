@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AKA.CRISTI — 订单管理</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#f4f4f4;color:#111;font-size:16px}header{padding:20px;display:flex;justify-content:space-between;align-items:center;background:#111;color:#fff}h1{font-size:24px;margin:0}main{padding:20px;max-width:1100px;margin:auto}.order{background:#fff;border:1px solid #ddd;padding:16px;margin:12px 0;border-radius:8px}button{font-size:16px;padding:10px 14px;margin:6px 6px 0 0;cursor:pointer}input{font-size:16px;padding:10px;width:min(420px,90%)}</style></head>
+<body><header><h1>订单管理 Orders</h1><a href="/" style="color:#fff;font-size:16px;">返回首页</a></header>
+<main><input id="q" placeholder="搜索订单号/姓名/电话"> <button id="refresh">刷新</button><div id="list">加载中…</div></main>
+<script>
+let orders=[];
+async function load(){const r=await fetch('https://img.arthur.kz.ci/orders/index.json?t='+Date.now(),{cache:'no-store'});orders=r.ok?await r.json():[];render();}
+function render(){const q=document.getElementById('q').value.trim().toLowerCase();const el=document.getElementById('list');
+ const rows=orders.filter(o=>!q||JSON.stringify(o).toLowerCase().includes(q));
+ el.innerHTML=rows.length?rows.map(o=>{const i=orders.indexOf(o);return `<div class="order"><b>${o.id}</b> · ${o.status||''} · ¥${o.totalCNY||''} / $${o.totalUSD||''} · ${o.method||''}<br>${o.customer?`${o.customer.name||''} ${o.customer.phone||''} ${o.customer.email||''}<br>${o.customer.addr||''}`:''}<br>${(o.items||[]).map(it=>it.name+' x'+it.qty).join(', ')}<br><small>${o.createdAt||''}</small><br>
+ <button onclick="setStatus(${i},'PAID')">已付款</button><button onclick="setStatus(${i},'SHIPPED')">已发货</button><button onclick="setStatus(${i},'CANCELLED')">取消</button><button onclick="del(${i})">删除</button></div>`}).join(''):'暂无订单';}
+async function save(){await fetch('https://img.arthur.kz.ci/orders/index.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(orders)});}
+async function setStatus(i,st){orders[i].status=st;await save();await fetch('https://img.arthur.kz.ci/orders/'+orders[i].id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(orders[i])});render();}
+async function del(i){if(!confirm('删除订单 '+orders[i].id+'？'))return;orders.splice(i,1);await save();render();}
+document.getElementById('refresh').onclick=load;document.getElementById('q').oninput=render;load();
+</script></body></html>

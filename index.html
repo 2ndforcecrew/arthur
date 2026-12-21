@@ -6077,7 +6077,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.onclick=()=>{
    document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b===btn));
    const el=sections[btn.dataset.adminTab];
-   if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+   if(btn.dataset.adminTab==='orders'){window.open('/orders.html','_blank');return;} if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
  });
 });
 </script><script>
