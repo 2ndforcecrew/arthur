@@ -3387,7 +3387,7 @@
 
       async function saveLooksToStorageNow(explicit = false) {
         setSaveStatus('SAVING…', false);
-        const payload = { savedAt: Date.now(), looks: LOOKS, payment: PAYMENT_CFG };
+        let existingVideos=[]; try{const er=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'}); const ec=await er.json(); existingVideos=ec.videos||[];}catch(_){} const payload = { savedAt: Date.now(), looks: LOOKS, payment: PAYMENT_CFG, videos: existingVideos };
         try { localStorage.setItem(PAY_STORAGE_KEY, JSON.stringify(PAYMENT_CFG)); } catch (_) {}
         let cloudOk = false;
         try {
