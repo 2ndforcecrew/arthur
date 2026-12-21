@@ -3597,7 +3597,7 @@
                   </div>
                   <span class="bag-line-price" data-usd="${b.item.price * b.qty}">${formatPrice(b.item.price * b.qty)}</span>
                 </div>
-                <button class="bag-remove" data-act="rem">Remove</button>
+                <button class="bag-remove" data-act="rem">删除整套</button>
               </div>
             </div>
           </div>
@@ -5047,7 +5047,7 @@
                 <button type="button" class="admin-btn" data-act="savepng">Save PNG</button>
                 <button type="button" class="admin-btn" data-act="preview">Preview</button>
                 <button type="button" class="admin-btn" data-act="jump">View on Stage</button>
-                <button type="button" class="admin-btn danger" data-act="remove" ${LOOKS.length <= 1 ? 'disabled' : ''}>Remove</button>
+                <button type="button" class="admin-btn danger" data-act="delete-img">删除图片</button><button type="button" class="admin-btn danger" data-act="remove" ${LOOKS.length <= 1 ? 'disabled' : ''}>Remove</button>
               </div>
             </div>
           </div>
@@ -5355,6 +5355,10 @@
           a.click();
           a.remove();
           showToast(`Saved Look ${LOOKS[idx].num} PNG`);
+        } else if (act === 'delete-img') {
+          if(!confirm('删除这张图片？')) return;
+          LOOKS[idx].img='data:image/gif;base64,R0lGODlhAQABAAAAACw='; LOOKS[idx].box=null;
+          syncLookbookAfterMutation(idx); renderAdminList(); showToast('图片已删除，记得保存');
         } else if (act === 'remove') {
           if (LOOKS.length <= 1) return;
           LOOKS.splice(idx, 1);
