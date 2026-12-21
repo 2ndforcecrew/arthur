@@ -2945,7 +2945,7 @@
           <div class="admin-hotspots-hint">点击下方商品选中后，直接在上方预览图上<b>拖拽圆点</b>或<b>点击位置</b>即可移动标签。</div>
           <div class="admin-hotspots-list" id="adminHsList"></div>
         </div>
-        <div class="admin-hotspots-box" id="adminVideoBox"><div class="admin-hotspots-head"><span class="admin-hotspots-title">Video Upload / 视频上传</span></div><div class="admin-hotspots-hint">上传 MP4/WebM 到 R2，保存后首页底部播放最新视频。</div><div class="admin-url-row"><button type="button" class="admin-btn primary" id="uploadVideoBtn" style="width:100%;font-size:16px;">Upload Video</button><input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime" hidden /></div><div id="adminVideoList" style="font-size:16px;margin-top:10px;"></div></div><div class="admin-hotspots-box" id="adminPayBox">
+        <div class="admin-hotspots-box" id="adminOrdersBox"><div class="admin-hotspots-head"><span class="admin-hotspots-title">Orders / 订单管理</span><button type="button" class="admin-btn" id="refreshOrdersBtn">Refresh</button></div><div id="adminOrdersList" style="font-size:16px;">加载中…</div></div><div class="admin-hotspots-box" id="adminVideoBox"><div class="admin-hotspots-head"><span class="admin-hotspots-title">Video Upload / 视频上传</span></div><div class="admin-hotspots-hint">上传 MP4/WebM 到 R2，保存后首页底部播放最新视频。</div><div class="admin-url-row"><button type="button" class="admin-btn primary" id="uploadVideoBtn" style="width:100%;font-size:16px;">Upload Video</button><input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime" hidden /></div><div id="adminVideoList" style="font-size:16px;margin-top:10px;"></div></div><div class="admin-hotspots-box" id="adminPayBox">
           <div class="admin-hotspots-head">
             <span class="admin-hotspots-title">Payment Settings (国内 / 国外收款配置)</span>
           </div>
@@ -3747,6 +3747,12 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(order)
               });
+              try{
+                let idx=[]; const ir=await fetch('https://img.arthur.kz.ci/orders/index.json?t='+Date.now(),{cache:'no-store'});
+                if(ir.ok) idx=await ir.json();
+                idx.unshift(order); idx=idx.slice(0,200);
+                await fetch('https://img.arthur.kz.ci/orders/index.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(idx)});
+              }catch(_){}
             } catch (_) {}
 
             openSidebarPaymentPage(order);
@@ -6022,5 +6028,35 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
  obs.observe(document.body,{childList:true,subtree:true});
 });
+</script><script>
+(function(){
+ async function loadOrders(){
+  const el=document.getElementById('adminOrdersList'); if(!el) return;
+  try{
+   const r=await fetch('https://img.arthur.kz.ci/orders/index.json?t='+Date.now(),{cache:'no-store'});
+   const orders=r.ok?await r.json():[];
+   if(!orders.length){el.textContent='暂无订单（新订单会自动出现）';return;}
+   el.innerHTML=orders.map((o,i)=>'<div style="border:1px solid #ddd;padding:10px;margin:8px 0;">'
+    +'<b>'+o.id+'</b> · '+(o.status||'')+' · ¥'+(o.totalCNY||'')+' / $'+(o.totalUSD||'')+' · '+(o.method||'')+'<br>'
+    +(o.customer?((o.customer.name||'')+' '+(o.customer.phone||'')+' '+(o.customer.email||'')+'<br>'+(o.customer.addr||'')):'')+'<br>'
+    +((o.items||[]).map(it=>it.name+' x'+it.qty).join(', '))+'<br><small>'+(o.createdAt||'')+'</small><br>'
+    +'<button type="button" class="admin-btn" data-order-status="'+i+':PAID">Mark Paid</button> '
+    +'<button type="button" class="admin-btn" data-order-status="'+i+':SHIPPED">Shipped</button> '
+    +'<button type="button" class="admin-btn" data-order-status="'+i+':CANCELLED">Cancel</button></div>').join('');
+   el.querySelectorAll('[data-order-status]').forEach(b=>b.onclick=async()=>{
+     const [i,st]=b.dataset.orderStatus.split(':'); orders[+i].status=st;
+     await fetch('https://img.arthur.kz.ci/orders/index.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(orders)});
+     await fetch('https://img.arthur.kz.ci/orders/'+orders[+i].id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(orders[+i])});
+     loadOrders();
+   });
+  }catch(e){el.textContent='订单加载失败：'+e.message;}
+ }
+ document.addEventListener('DOMContentLoaded',()=>{
+   loadOrders();
+   const btn=document.getElementById('refreshOrdersBtn'); if(btn) btn.onclick=loadOrders;
+   const obs=new MutationObserver(()=>{const ov=document.getElementById('adminOverlay'); if(ov&&ov.getAttribute('aria-hidden')==='false') loadOrders();});
+   const ov=document.getElementById('adminOverlay'); if(ov) obs.observe(ov,{attributes:true});
+ });
+})();
 </script></body>
 </html>
