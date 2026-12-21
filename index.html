@@ -1899,7 +1899,7 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(320px, .85fr);
+      grid-template-columns: 200px minmax(0, 1.1fr) minmax(320px, .9fr);
       overflow: hidden;
     }
 
@@ -2355,7 +2355,11 @@
       }
     }
 
-    /* ==================== ADMIN LOGIN MODAL ==================== */
+    .admin-sidebar{padding:20px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:8px;background:#f7f7f7;overflow-y:auto}
+.admin-side-btn{font-size:16px;text-align:left;padding:12px 14px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.admin-side-btn.active{background:var(--ink);color:#fff}
+@media(max-width:900px){.admin-sidebar{flex-direction:row;flex-wrap:wrap}}
+/* ==================== ADMIN LOGIN MODAL ==================== */
     .login-modal {
       position: fixed;
       inset: 0;
@@ -2881,7 +2885,12 @@
         <button class="close-btn" id="adminClose" aria-label="Close">×</button>
       </div>
     </div>
-    <div class="admin-body">
+    <div class="admin-body"><aside class="admin-sidebar">
+<button type="button" class="admin-side-btn active" data-admin-tab="orders">订单管理</button>
+<button type="button" class="admin-side-btn" data-admin-tab="images">图片上传</button>
+<button type="button" class="admin-side-btn" data-admin-tab="video">视频上传</button>
+<button type="button" class="admin-side-btn" data-admin-tab="payment">付款管理</button>
+</aside>
       <div class="admin-list-pane">
         <form class="admin-add-form" id="adminAddForm">
           <div class="admin-form-title">
@@ -6057,5 +6066,17 @@ document.addEventListener('DOMContentLoaded',()=>{
    const ov=document.getElementById('adminOverlay'); if(ov) obs.observe(ov,{attributes:true});
  });
 })();
+</script><script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const listPane=document.querySelector('.admin-list-pane');
+ const orders=document.getElementById('adminOrdersBox');
+ if(listPane&&orders) listPane.prepend(orders);
+ const sections={orders:orders,images:document.getElementById('adminList'),video:document.getElementById('adminVideoBox'),payment:document.getElementById('adminPayBox')};
+ document.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.onclick=()=>{
+   document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b===btn));
+   const el=sections[btn.dataset.adminTab];
+   if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+ });
+});
 </script></body>
 </html>
