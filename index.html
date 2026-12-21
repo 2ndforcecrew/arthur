@@ -2753,11 +2753,12 @@
     <div class="nav-right nav-item">
       <div class="curr-wrap" id="currWrap">
         <button class="u-link" id="currBtn" data-cursor="">
-          <span class="curr-code-mask"><span class="curr-code" id="currCode">USD</span></span>
+          <span class="curr-code-mask"><span class="curr-code" id="currCode">RMB</span></span>
           <span class="curr-caret">▾</span>
         </button>
         <div class="curr-menu" id="currMenu">
-          <button class="curr-opt active" data-curr="USD"><span>USD</span><span>$</span></button>
+          <button class="curr-opt active" data-curr="RMB"><span>RMB</span><span>¥</span></button>
+          <button class="curr-opt" data-curr="USD"><span>USD</span><span>$</span></button>
           <button class="curr-opt" data-curr="EUR"><span>EUR</span><span>€</span></button>
           <button class="curr-opt" data-curr="GBP"><span>GBP</span><span>£</span></button>
           <button class="curr-opt" data-curr="JPY"><span>JPY</span><span>¥</span></button>
@@ -3418,6 +3419,7 @@
       let LOOKS = loadInitialLooks();
 
       const CURRENCIES = {
+        RMB: { sym: '¥', rate: 7.25, dec: 0 },
         USD: { sym: '$', rate: 1, dec: 2 },
         EUR: { sym: '€', rate: 0.92, dec: 2 },
         GBP: { sym: '£', rate: 0.79, dec: 2 },
@@ -3433,7 +3435,7 @@
       const state = {
         idx: 0,
         busy: false,
-        curr: 'USD',
+        curr: 'RMB',
         bag: [],
         fs: false,
         rec: new URLSearchParams(location.search).has('rec'),
