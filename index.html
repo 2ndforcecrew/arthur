@@ -6140,5 +6140,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(window.__reorderLooks) window.__reorderLooks(dragIdx,to);
   dragIdx=null;});
 });
+</script><script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const b=document.createElement('button');b.textContent='🔊 声音';b.style.cssText='position:fixed;right:24px;bottom:24px;z-index:60;font-size:16px;padding:10px 16px;background:#111;color:#fff;border:0;cursor:pointer;';
+ b.onclick=()=>{document.querySelectorAll('video').forEach(v=>{v.muted=false;v.volume=1;v.play().catch(()=>{});});b.textContent='🔊 已开声音';};
+ document.body.appendChild(b);
+});
 </script></body>
 </html>
