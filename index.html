@@ -5031,7 +5031,7 @@
           <div class="admin-card${i === state.adminPreviewIdx ? ' selected' : ''}" data-idx="${i}" draggable="true" title="拖动排序">
             <div class="admin-thumb" data-drop="${i}" title="Drag & drop an image here">
               <span class="admin-thumb-num">${l.num}</span>
-              <img src="${l.img}" alt="${l.collab}" />
+              ${l.video?`<video src="${l.video}" muted loop autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>`:`<img src="${l.img}" alt="${l.collab}" />`}
             </div>
             <div class="admin-card-main">
               <div class="admin-card-top">
@@ -5039,7 +5039,7 @@
                 <input class="admin-input" data-field="season" value="${escAttr(l.season)}" aria-label="Season" />
               </div>
               <div class="admin-url-row">
-                <input class="admin-input" data-field="url" value="${l.img.startsWith('data:') ? '' : escAttr(l.img)}" placeholder="${l.img.startsWith('data:') ? 'Local uploaded image' : 'Paste image URL…'}" aria-label="Image URL" />
+                <input class="admin-input" data-field="url" value="${escAttr(l.video||l.img)}" placeholder="${l.img.startsWith('data:') ? 'Local uploaded image' : 'Paste image URL…'}" aria-label="Image URL" />
                 <button type="button" class="admin-btn" data-act="apply-url">Apply URL</button>
               </div>
               <div class="admin-card-btns">
