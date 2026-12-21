@@ -5623,14 +5623,15 @@
         inp.addEventListener('change', e => {
           const file = e.target.files && e.target.files[0];
           if (!file || !file.type.startsWith('image/')) return;
-          const reader = new FileReader();
-          reader.onload = async () => {
-            const processed = await processImage(reader.result, { removeBg: false });
-            const r2Url = await uploadImageToR2(processed.src);
-            PAYMENT_CFG[cfgKey] = r2Url || reader.result;
-            showToast(`${label}已加载，请点击顶部 Save Changes 保存`);
-          };
-          reader.readAsDataURL(file);
+          (async () => {
+            try {
+              const key = 'qr/' + cfgKey + '-' + Date.now() + '.png';
+              const res = await fetch('https://img.arthur.kz.ci/' + key, { method: 'PUT', headers: { 'Content-Type': file.type || 'image/png' }, body: file });
+              if (!res.ok) throw new Error(res.status);
+              PAYMENT_CFG[cfgKey] = 'https://img.arthur.kz.ci/' + key;
+              showToast(`${label}已加载，请点击顶部 Save Changes 保存`);
+            } catch (e) { showToast(`${label}上传失败`); }
+          })();
         });
       }
 
