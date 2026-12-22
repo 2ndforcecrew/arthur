@@ -2770,9 +2770,6 @@
         <div class="curr-menu" id="currMenu">
           <button class="curr-opt active" data-curr="RMB"><span>RMB</span><span>¥</span></button>
           <button class="curr-opt" data-curr="USD"><span>USD</span><span>$</span></button>
-          <button class="curr-opt" data-curr="EUR"><span>EUR</span><span>€</span></button>
-          <button class="curr-opt" data-curr="GBP"><span>GBP</span><span>£</span></button>
-          <button class="curr-opt" data-curr="JPY"><span>JPY</span><span>¥</span></button>
         </div>
       </div>
       <button class="u-link nav-admin" id="adminBtn" data-cursor="Admin">Admin</button>
@@ -6145,5 +6142,26 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(window.__reorderLooks) window.__reorderLooks(dragIdx,to);
   dragIdx=null;});
 });
-</script><script>document.addEventListener('pointerdown',()=>document.querySelectorAll('video').forEach(v=>{v.muted=false;v.volume=1;v.play().catch(()=>{})}),{once:true});</script></body>
+</script><script>document.addEventListener('pointerdown',()=>document.querySelectorAll('video').forEach(v=>{v.muted=false;v.volume=1;v.play().catch(()=>{})}),{once:true});</script>
+<script>
+(function(){
+ var pairs=[['Fullscreen','全屏'],['Admin','后台'],['Account','账户'],['Bag','购物袋'],['CHECK OUT','结账'],['Check Out','结账'],['Checkout','结账'],['Add to Bag','加入购物袋'],['ADD TO BAG','加入购物袋'],['Size','尺码'],['Search','搜索'],['Home','首页'],['Shop','商店'],['Index','目录'],['Close','关闭'],['Remove','移除'],['Subtotal','小计'],['Shipping','运费'],['Total','总计'],['Free','免邮'],['国内免邮 / Intl $25','Free in China / Intl $25'],['微信支付 WeChat Pay','WeChat Pay'],['支付宝 Alipay','Alipay'],['订单管理','Orders'],['图片上传','Image Upload'],['视频上传','Video Upload'],['付款管理','Payment'],['删除整套','Delete Look'],['删除图片','Delete Image'],['加载中…','Loading…'],['已付款','Paid'],['已发货','Shipped'],['取消','Cancel'],['DRAG','拖动'],[' TO BROWSE',' 浏览'],['HOLD','按住'],[' TO ZOOM',' 放大']];
+ var btn=document.createElement('button');btn.id='langToggle';btn.type='button';
+ btn.style.cssText='position:fixed;left:20px;bottom:24px;z-index:90;font-size:16px;font-weight:600;padding:12px 18px;border-radius:999px;border:2px solid #111;background:#fff;color:#111;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+ document.body.appendChild(btn);
+ var lang=localStorage.getItem('akaLang')||'en';
+ function apply(){
+   btn.textContent=lang==='en'?'中文':'EN';
+   document.documentElement.lang=lang==='en'?'en':'zh-CN';
+   var map={}; pairs.forEach(function(pr){ if(lang==='zh') map[pr[0]]=pr[1]; else map[pr[1]]=pr[0]; });
+   var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.parentElement&&!['SCRIPT','STYLE'].includes(n.parentElement.tagName)&&n.parentElement.id!=='langToggle'?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+   var nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+   nodes.forEach(function(n){ var t=n.nodeValue; Object.keys(map).forEach(function(k){ if(t.includes(k)) t=t.split(k).join(map[k]); }); n.nodeValue=t; });
+ }
+ btn.onclick=function(){ lang=lang==='en'?'zh':'en'; localStorage.setItem('akaLang',lang); apply(); };
+ if(lang==='zh') apply(); else btn.textContent='中文';
+ var obs=new MutationObserver(function(){ if(lang!=='zh')return; clearTimeout(window.__langT); window.__langT=setTimeout(function(){obs.disconnect();apply();obs.observe(document.body,{childList:true,subtree:true});},400); }); obs.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+</body>
 </html>
