@@ -203,7 +203,29 @@
  .nav-pill{text-align:left;width:100%}
  .container{margin-left:250px;max-width:none}
 }
-</style><script>(function(){var of=window.fetch;window.fetch=function(u,o){o=o||{};try{var s=typeof u==='string'?u:u.url;var tok=sessionStorage.getItem('akaAdminToken');if(tok&&s.indexOf('img.arthur.kz.ci')>-1){o.headers=Object.assign({},o.headers||{},{Authorization:'Bearer '+tok});}}catch(e){}return of(u,o);};})();</script></head>
+</style><script>(function(){var of=window.fetch;window.fetch=function(u,o){o=o||{};try{var s=typeof u==='string'?u:u.url;var tok=sessionStorage.getItem('akaAdminToken');if(tok&&s.indexOf('img.arthur.kz.ci')>-1){o.headers=Object.assign({},o.headers||{},{Authorization:'Bearer '+tok});}}catch(e){}return of(u,o);};})();</script><style>
+/* Larkon-style dashboard */
+body{background:#f3f4f6}
+@media(min-width:900px){
+ .topbar{background:#111827;border-right:none;color:#e5e7eb}
+ .brand-title{color:#fff}
+ .nav-pill{background:transparent;border-color:transparent;color:#d1d5db;border-radius:8px;padding:11px 14px}
+ .nav-pill:hover{background:#1f2937;color:#fff;border-color:transparent}
+ .nav-pill.active{background:#dc2626;color:#fff;border-color:#dc2626}
+ .topbar .btn{background:#1f2937;color:#fff;border-color:#374151}
+}
+.dash-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.dash-welcome{font-size:28px;font-weight:800}
+.dash-sub{font-size:16px;color:#111}
+.dash-search{min-height:44px;border:1px solid #d1d5db;border-radius:999px;padding:0 18px;font-size:16px;background:#fff;min-width:min(320px,100%)}
+.kpi-card{border:none;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;justify-content:space-between;align-items:flex-start}
+.kpi-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;flex-shrink:0}
+.dash-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.dash-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+@media(max-width:1100px){.dash-grid,.dash-grid3{grid-template-columns:1fr}}
+.panel{border:none;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.empty-state{padding:28px 20px;font-size:16px;color:#111;text-align:center}
+</style></head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
@@ -366,42 +388,49 @@
         const toShip = orders.filter(o => o.status === 'PAID').length;
         const received = orders.filter(o => ['PAID', 'SHIPPED', 'COMPLETED'].includes(o.status)).reduce((s, o) => s + Number(o.totalCNY || 0), 0);
         const lowStock = prods.filter(p => Number(p.stock || 0) <= Number(p.safety || 5));
-
+        const paidCount = orders.filter(o => ['PAID','SHIPPED','COMPLETED'].includes(o.status)).length;
+        const payRate = orders.length ? Math.round(paidCount/orders.length*100) : 0;
+        const shipRate = paidCount ? Math.round(orders.filter(o=>['SHIPPED','COMPLETED'].includes(o.status)).length/paidCount*100) : 0;
+        const days=[]; for(let i=6;i>=0;i--){const d=new Date(Date.now()-i*864e5);const key=d.toISOString().slice(0,10);const dayOrders=orders.filter(o=>(o.createdAt||'').slice(0,10)===key);days.push({label:key.slice(5),count:dayOrders.length,revenue:dayOrders.filter(o=>['PAID','SHIPPED','COMPLETED'].includes(o.status)).reduce((s,o)=>s+Number(o.totalCNY||0),0)});}
+        const maxRev=Math.max(1,...days.map(d=>d.revenue));
+        const topMap={}; orders.forEach(o=>(o.items||[]).forEach(it=>{topMap[it.name]=(topMap[it.name]||0)+Number(it.qty||1);}));
+        const topProducts=Object.entries(topMap).sort((a,b)=>b[1]-a[1]).slice(0,5);
+        const recent=[...orders].slice(0,8);
+        const kpi=(label,val,icon,color)=>`<div class="kpi-card"><div><div class="kpi-label">${label}</div><div class="kpi-val">${val}</div></div><div class="kpi-icon" style="background:${color}">${icon}</div></div>`;
         $('appMain').innerHTML = `
-          <h1 class="page-h1">
-            <span>经营总览</span>
-            <button type="button" class="btn black" id="ovGoScan">打开扫码枪工作台 →</button>
-          </h1>
-          <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-label">订单总数</div><div class="kpi-val">${orders.length}</div></div>
-            <div class="kpi-card"><div class="kpi-label">待付款</div><div class="kpi-val" style="color:var(--amber);">${awaiting}</div></div>
-            <div class="kpi-card"><div class="kpi-label">待发货</div><div class="kpi-val" style="color:var(--green);">${toShip}</div></div>
-            <div class="kpi-card"><div class="kpi-label">已收款总额</div><div class="kpi-val">${fmtRMB(received)}</div></div>
-            <div class="kpi-card"><div class="kpi-label">低库存预警</div><div class="kpi-val" style="color:var(--red);">${lowStock.length}</div></div>
+          <div class="dash-top">
+            <div><div class="dash-welcome">Welcome back, AKA.CRISTI</div><div class="dash-sub">经营总览 · 真实订单与库存数据</div></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap"><input class="dash-search" id="dashSearch" placeholder="搜索订单号 / 客户 / 商品"><button type="button" class="btn black" id="ovGoScan">扫码枪工作台 →</button></div>
           </div>
-
-          <div class="panel">
-            <div class="panel-head"><span class="panel-title">低库存 SKU 预警 (≤ 安全库存)</span></div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>条码</th><th>商品</th><th>颜色 / 尺码</th><th>当前库存</th><th>操作</th></tr></thead>
-                <tbody>
-                  ${lowStock.length ? lowStock.map(p => `
-                    <tr>
-                      <td>${esc(p.barcode)}</td>
-                      <td>${esc(p.name)}</td>
-                      <td>${esc(p.category||'服装')}</td><td>${esc(p.color)} / ${esc(p.size)}</td>
-                      <td><span class="badge red">${p.stock} 件</span></td>
-                      <td><button type="button" class="btn sm black" data-go-scan="IN">去扫码进货</button></td>
-                    </tr>
-                  `).join('') : '<tr><td colspan="5" style="color:var(--green);">全部商品库存充足</td></tr>'}
-                </tbody>
-              </table>
+          <div class="kpi-grid">
+            ${kpi('订单总数',orders.length,'▦','#111827')}
+            ${kpi('待付款',awaiting,'◷','#d97706')}
+            ${kpi('待发货',toShip,'➤','#16a34a')}
+            ${kpi('已收款总额',fmtRMB(received),'¥','#dc2626')}
+            ${kpi('低库存预警',lowStock.length,'!','#7c3aed')}
+          </div>
+          <div class="dash-grid">
+            <div class="panel"><div class="panel-head"><span class="panel-title">近7天收款 Performance</span></div>
+              ${orders.length?`<div style="padding:20px;display:flex;align-items:flex-end;gap:12px;height:220px">${days.map(d=>`<div style="flex:1;text-align:center"><div style="font-size:16px;font-weight:700">${d.revenue?'¥'+d.revenue:''}</div><div style="height:${Math.max(4,d.revenue/maxRev*140)}px;background:#dc2626;border-radius:8px 8px 0 0;margin:6px 0"></div><div style="font-size:16px">${d.label}</div><div style="font-size:16px">${d.count}单</div></div>`).join('')}</div>`:'<div class="empty-state">暂无订单数据，有真实订单后这里显示近7天收款图表。</div>'}
             </div>
+            <div class="panel"><div class="panel-head"><span class="panel-title">转化 Conversions</span></div>
+              <div style="padding:20px;font-size:16px;line-height:2">付款转化率 <strong>${payRate}%</strong>（${paidCount}/${orders.length}）<br>发货完成率 <strong>${shipRate}%</strong><br>商品总数 <strong>${prods.length}</strong><br>库存总量 <strong>${prods.reduce((s,p)=>s+Number(p.stock||0),0)} 件</strong></div>
+            </div>
+          </div>
+          <div class="dash-grid3">
+            <div class="panel"><div class="panel-head"><span class="panel-title">热卖商品 Top Products</span></div>${topProducts.length?`<div style="padding:16px 20px;font-size:16px;line-height:2">${topProducts.map(([n,c],i)=>`${i+1}. ${esc(n)} · ${c}件`).join('<br>')}</div>`:'<div class="empty-state">暂无销售数据</div>'}</div>
+            <div class="panel"><div class="panel-head"><span class="panel-title">访客 Sessions</span></div><div class="empty-state">未接入访客统计，不显示假数据。</div></div>
+            <div class="panel"><div class="panel-head"><span class="panel-title">低库存预警</span></div>${lowStock.length?`<div style="padding:16px 20px;font-size:16px;line-height:2">${lowStock.slice(0,5).map(p=>`${esc(p.name)} ${esc(p.color)}/${esc(p.size)} · <strong style="color:#dc2626">${p.stock}件</strong>`).join('<br>')}</div>`:'<div class="empty-state">全部商品库存充足</div>'}</div>
+          </div>
+          <div class="panel"><div class="panel-head"><span class="panel-title">最近订单 Recent Orders</span><button type="button" class="btn sm black" id="dashGoOrders">全部订单</button></div>
+            <div class="table-wrap"><table><thead><tr><th>订单号</th><th>客户</th><th>商品</th><th>金额</th><th>状态</th><th>时间</th></tr></thead><tbody>
+            ${recent.length?recent.map(o=>`<tr><td><strong>${esc(o.id)}</strong></td><td>${esc(o.customer?.name||'')}</td><td>${(o.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</td><td>${fmtRMB(o.totalCNY)}</td><td>${statusBadge(o.status)}</td><td>${fmtTime(o.createdAt)}</td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;padding:28px">暂无订单，新订单会自动出现在这里。</td></tr>'}
+            </tbody></table></div>
           </div>
         `;
         $('ovGoScan').onclick = () => switchTab('scanner');
-        document.querySelectorAll('[data-go-scan]').forEach(b => b.onclick = () => { scanMode = 'IN'; switchTab('scanner'); });
+        $('dashGoOrders').onclick = () => switchTab('orders');
+        $('dashSearch').onkeydown = e => { if(e.key==='Enter'){ ordFilter.q=e.target.value; switchTab('orders'); } };
       }
 
       /* ==================== 2. 订单管理 ==================== */
