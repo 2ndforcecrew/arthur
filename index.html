@@ -2773,7 +2773,7 @@
           <button class="curr-opt" data-curr="USD"><span>USD</span><span>$</span></button>
         </div>
       </div>
-      <button class="u-link nav-admin" id="adminBtn" data-cursor="Admin">Admin</button>
+      <button class="u-link" id="langToggle" type="button">中文</button><button class="u-link nav-admin" id="adminBtn" data-cursor="Admin">Admin</button>
       <button class="u-link nav-account" id="accountBtn" data-cursor="">Account</button>
       <button class="u-link bag-btn" id="bagBtn" data-cursor="">
         Bag (<span class="bag-count-mask"><span class="bag-count" id="bagCount">0</span></span>)
@@ -6206,9 +6206,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script>
 (function(){
  var pairs=[['Fullscreen','全屏'],['Admin','后台'],['Account','账户'],['Bag','购物袋'],['CHECK OUT','结账'],['Check Out','结账'],['Checkout','结账'],['Add to Bag','加入购物袋'],['ADD TO BAG','加入购物袋'],['Size','尺码'],['Search','搜索'],['Home','首页'],['Shop','商店'],['Index','目录'],['Close','关闭'],['Remove','移除'],['Subtotal','小计'],['Shipping','运费'],['Total','总计'],['Free','免邮'],['国内免邮 / Intl $25','Free in China / Intl $25'],['微信支付 WeChat Pay','WeChat Pay'],['支付宝 Alipay','Alipay'],['订单管理','Orders'],['图片上传','Image Upload'],['视频上传','Video Upload'],['付款管理','Payment'],['删除整套','Delete Look'],['删除图片','Delete Image'],['加载中…','Loading…'],['已付款','Paid'],['已发货','Shipped'],['取消','Cancel'],['DRAG','拖动'],[' TO BROWSE',' 浏览'],['HOLD','按住'],[' TO ZOOM',' 放大']];
- var btn=document.createElement('button');btn.id='langToggle';btn.type='button';
- btn.style.cssText='position:fixed;left:20px;bottom:24px;z-index:90;font-size:16px;font-weight:600;padding:12px 18px;border-radius:999px;border:2px solid #111;background:#fff;color:#111;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)';
- document.body.appendChild(btn);
+ var btn=document.getElementById('langToggle');
  var lang=localStorage.getItem('akaLang')||'en';
  function apply(){
    btn.textContent=lang==='en'?'中文':'EN';
