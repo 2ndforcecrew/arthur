@@ -2892,7 +2892,7 @@
       </div>
     </div>
     <div class="admin-body"><aside class="admin-sidebar">
-<button type="button" class="admin-side-btn active" data-admin-tab="orders">订单管理</button>
+<button type="button" class="admin-side-btn" data-admin-tab="erp">ERP 管理</button>
 <button type="button" class="admin-side-btn" data-admin-tab="images">图片上传</button>
 <button type="button" class="admin-side-btn" data-admin-tab="video">视频上传</button>
 <button type="button" class="admin-side-btn" data-admin-tab="payment">付款管理</button>
@@ -2905,7 +2905,7 @@
 <div id="adminCurrNote" style="font-size:16px;margin-top:8px;color:#555;">后台价格按 RMB 输入，收款 RMB</div>
 </div>
 </aside>
-      <div class="admin-list-pane">
+      <div class="admin-list-pane"><div id="adminErpBox" style="display:none"><iframe src="erp.html" title="ERP" style="width:100%;height:82vh;border:0;background:#e4e4e4"></iframe></div>
         <form class="admin-add-form" id="adminAddForm">
           <div class="admin-form-title">
             <span>Add New Look</span>
@@ -6152,9 +6152,9 @@ document.addEventListener('DOMContentLoaded',()=>{
  const listPane=document.querySelector('.admin-list-pane');
  const orders=document.getElementById('adminOrdersBox');
  if(listPane&&orders) listPane.prepend(orders);
- const sections={orders:orders,images:document.getElementById('adminList'),video:document.getElementById('adminVideoBox'),payment:document.getElementById('adminPayBox')};
+ if(orders) orders.remove(); const erpBox=document.getElementById('adminErpBox'); const sections={erp:erpBox,images:document.getElementById('adminList'),video:document.getElementById('adminVideoBox'),payment:document.getElementById('adminPayBox')};
  const addForm=document.getElementById('adminAddForm');
- const groups={orders:[orders],images:[addForm,sections.images],video:[sections.video],payment:[sections.payment]};
+ const groups={erp:[erpBox],images:[addForm,sections.images],video:[sections.video],payment:[sections.payment]};
  function showTab(tab){
    document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
    Object.entries(groups).forEach(([k,els])=>els.forEach(el=>{if(el) el.style.display=(k===tab?'':'none');}));
