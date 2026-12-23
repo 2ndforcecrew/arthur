@@ -206,14 +206,6 @@
 </style><script>(function(){var of=window.fetch;window.fetch=function(u,o){o=o||{};try{var s=typeof u==='string'?u:u.url;var tok=sessionStorage.getItem('akaAdminToken');if(tok&&s.indexOf('img.arthur.kz.ci')>-1){o.headers=Object.assign({},o.headers||{},{Authorization:'Bearer '+tok});}}catch(e){}return of(u,o);};})();</script><style>
 /* Larkon-style dashboard */
 body{background:#f3f4f6}
-@media(min-width:900px){
- .topbar{background:#111827;border-right:none;color:#e5e7eb}
- .brand-title{color:#fff}
- .nav-pill{background:transparent;border-color:transparent;color:#d1d5db;border-radius:8px;padding:11px 14px}
- .nav-pill:hover{background:#1f2937;color:#fff;border-color:transparent}
- .nav-pill.active{background:#dc2626;color:#fff;border-color:#dc2626}
- .topbar .btn{background:#1f2937;color:#fff;border-color:#374151}
-}
 .dash-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
 .dash-welcome{font-size:28px;font-weight:800}
 .dash-sub{font-size:16px;color:#111}
@@ -246,7 +238,16 @@ body{background:#f3f4f6}
         <button type="button" class="nav-pill" data-ext="payment">13.付款管理</button>
         <button type="button" class="nav-pill" data-tab="scanner">扫码枪工作台</button>
       </nav>
-      <div style="display:flex;gap:8px"><button type="button" class="btn sm" id="backupAll">完整备份</button><button type="button" class="btn sm" id="restoreAll">恢复备份</button><input type="file" id="restoreFile" accept=".json" hidden></div>
+      <div style="margin-top:18px;border-top:1px solid #ccc;padding-top:14px">
+<div style="font-size:16px;font-weight:800;margin-bottom:10px">备份与恢复</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<button type="button" class="btn black" id="backupWholeSite">备份整站</button>
+<button type="button" class="btn" id="restoreWholeSite">恢复整站</button>
+<input type="file" id="restoreWholeFile" accept=".zip" hidden>
+<button type="button" class="btn sm" id="backupAll">完整备份（ERP数据）</button>
+<button type="button" class="btn sm" id="restoreAll">恢复备份（ERP数据）</button>
+<input type="file" id="restoreFile" accept=".json" hidden>
+</div></div>
     </div>
   </header>
 
@@ -1159,6 +1160,14 @@ function switchTab(tab) {
   </script>
 <script>
 (function(){var of=window.fetch;window.fetch=async function(u,o){var s=typeof u==='string'?u:(u&&u.url)||'';if(s.indexOf('/orders/index.json')>-1&&(!o||!o.method||o.method==='GET')){try{var r=await of('https://img.arthur.kz.ci/orders?t='+Date.now(),{cache:'no-store',headers:(o&&o.headers)||{}});if(r.ok){var d=await r.clone().json();if(Array.isArray(d)&&d.length)return r;}}catch(e){}}return of(u,o);};})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ var bb=document.getElementById('backupWholeSite'),rb=document.getElementById('restoreWholeSite'),rf=document.getElementById('restoreWholeFile');
+ if(bb)bb.onclick=async function(){bb.textContent='备份中…';try{var zip=new JSZip();var files=[['index.html','index.html'],['erp.html','erp.html'],['config.json','https://img.arthur.kz.ci/config.json?t='+Date.now()]];for(var i=0;i<files.length;i++){var r=await fetch(files[i][1],{cache:'no-store'});if(!r.ok)throw new Error(files[i][0]);zip.file(files[i][0],await r.text());}zip.file('恢复说明.txt','后台侧边栏 备份与恢复 > 恢复整站，上传此zip还原。');var blob=await zip.generateAsync({type:'blob'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aka-cristi-whole-site-backup-'+new Date().toISOString().slice(0,10)+'.zip';a.click();bb.textContent='备份整站';}catch(e){bb.textContent='备份整站';alert('备份失败：'+e.message);}};
+ if(rb&&rf){rb.onclick=function(){rf.click();};rf.onchange=async function(){var f=rf.files[0];if(!f)return;if(!confirm('恢复整站会覆盖现行网站设定，确定？'))return;try{var zip=await JSZip.loadAsync(f);var cfg=zip.file('config.json');if(!cfg)throw new Error('zip入面冇config.json');var text=await cfg.async('text');JSON.parse(text);var tok=sessionStorage.getItem('akaAdminToken');var r=await fetch('https://img.arthur.kz.ci/config.json',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:text});if(!r.ok)throw new Error('恢复失败 '+r.status+'，请先登录后台');alert('恢复完成，刷新页面生效');}catch(e){alert(e.message);}};}
+});
 </script>
 </body>
 </html>
