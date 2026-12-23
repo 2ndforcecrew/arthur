@@ -1899,7 +1899,7 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 200px minmax(0, 1.1fr) minmax(320px, .9fr);
+      grid-template-columns: minmax(0,1fr) minmax(320px,.9fr);
       overflow: hidden;
     }
 
@@ -2355,7 +2355,7 @@
       }
     }
 
-    .admin-sidebar{display:none!important;padding:20px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:8px;background:#f7f7f7;overflow-y:auto}
+    .admin-sidebar{display:none!important;padding:20px 12px;border-right:1px solid var(--line);flex-direction:column;gap:8px;background:#f7f7f7;overflow-y:auto}
 .admin-side-btn{font-size:16px;text-align:left;padding:12px 14px;border:1px solid var(--line);background:#fff;cursor:pointer}
 .admin-side-btn.active{background:var(--ink);color:#fff}
 @media(max-width:900px){.admin-sidebar{flex-direction:row;flex-wrap:wrap}}
@@ -6158,6 +6158,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  function showTab(tab){
    document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
    Object.entries(groups).forEach(([k,els])=>els.forEach(el=>{if(el) el.style.display=(k===tab?'':'none');}));
+   const preview=document.querySelector('.admin-preview-pane');
+   const showPreview=(tab==='images'||tab==='video');
+   if(preview) preview.style.display=showPreview?'':'none';
+   const body=document.querySelector('.admin-body');
+   if(body) body.style.gridTemplateColumns=showPreview?'minmax(0,1.1fr) minmax(320px,.9fr)':'minmax(0,1fr)';
  }
  document.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.onclick=()=>showTab(btn.dataset.adminTab));
  showTab('erp');
