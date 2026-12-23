@@ -751,7 +751,7 @@
 
       /* ==================== 4. 扫码枪工作台 ==================== */
       function renderScanner() {
-        const orders = loadOrders().filter(o => ['PAID', 'AWAITING_PAYMENT'].includes(o.status));
+        const orders = loadOrders().filter(o => o.status === 'PAID');
         const prods = loadProducts();
         const totalScanned = scanSession.reduce((s, x) => s + x.count, 0);
 
@@ -806,7 +806,7 @@
                 ${scanMode === 'OUT' ? `
                   <div style="margin-bottom:12px;">
                     <select class="select" id="outOrderSel" style="color:#111;max-width:420px;">
-                      <option value="">不绑定订单（仅扣减库存）</option>
+                      <option value="">必须绑定已付款订单（成交后才扣库存）</option>
                       ${orders.map(o => `<option value="${esc(o.id)}" ${outOrderId === o.id ? 'selected' : ''}>绑定订单 #${esc(o.id)} · ${esc(o.customer?.name || '')}</option>`).join('')}
                     </select>
                   </div>` : ''}
@@ -883,6 +883,7 @@
             p.stock = Number(p.stock || 0) + 1;
             saveProducts(list);
           } else if (scanMode === 'OUT') {
+            if (!outOrderId) { beep(false); alert('出货必须先绑定已付款订单，成交后才扣库存'); inp.focus(); return; }
             if (Number(p.stock || 0) <= 0) { beep(false); alert(`${p.name} 库存已为 0，无法出货`); inp.focus(); return; }
             p.stock = Number(p.stock) - 1;
             saveProducts(list);
