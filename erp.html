@@ -556,8 +556,7 @@ body{background:#f3f4f6}
             o.trackingNo = trk;
             o.logs = o.logs || [];
             o.logs.push({ at: new Date().toISOString(), status: 'SHIPPED', note: `发货：${car} ${trk}` });
-            saveOrders(list);
-            showToast(`订单 ${id} 已发货`);
+            saveOrders(list);fetch('https://img.arthur.kz.ci/orders/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'SHIPPED',carrier:car,trackingNo:trk})}).then(r=>{if(!r.ok)alert('已本地发货，但同步云端失败 '+r.status+'，请先登录后台再发货')});showToast(`订单 ${id} 已发货`);
             renderOrders();
           };
         });
@@ -1018,7 +1017,7 @@ body{background:#f3f4f6}
   const id=b.dataset.sship,trk=$('strk-'+id).value.trim();if(!trk)return alert('请先填写快递单号');
   const list=loadOrders(),o=list.find(x=>x.id===id);if(!o)return;
   o.status='SHIPPED';o.carrier=$('scar-'+id).value;o.trackingNo=trk;o.logs=o.logs||[];o.logs.push({at:new Date().toISOString(),status:'SHIPPED',note:'发货：'+o.carrier+' '+trk});
-  saveOrders(list);showToast('订单 '+id+' 已发货');renderShipping();
+  saveOrders(list);fetch('https://img.arthur.kz.ci/orders/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'SHIPPED',carrier:o.carrier,trackingNo:trk})}).then(r=>{if(!r.ok)alert('已本地发货，但同步云端失败 '+r.status+'，请先登录后台再发货')});showToast('订单 '+id+' 已发货');renderShipping();
  });
 }
 function renderInventory(){
