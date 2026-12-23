@@ -2896,6 +2896,14 @@
 <button type="button" class="admin-side-btn" data-admin-tab="images">图片上传</button>
 <button type="button" class="admin-side-btn" data-admin-tab="video">视频上传</button>
 <button type="button" class="admin-side-btn" data-admin-tab="payment">付款管理</button>
+<div style="margin-top:18px;padding-top:14px;border-top:1px solid #ddd;">
+<div style="font-size:16px;margin-bottom:8px;">货币 Currency</div>
+<div style="display:flex;gap:8px;">
+<button type="button" class="admin-curr-btn active" data-admin-curr="RMB" style="flex:1;font-size:16px;padding:10px 0;border:2px solid #111;background:#111;color:#fff;border-radius:999px;cursor:pointer;">RMB ¥</button>
+<button type="button" class="admin-curr-btn" data-admin-curr="USD" style="flex:1;font-size:16px;padding:10px 0;border:2px solid #111;background:#fff;color:#111;border-radius:999px;cursor:pointer;">USD $</button>
+</div>
+<div id="adminCurrNote" style="font-size:16px;margin-top:8px;color:#555;">后台价格按 RMB 输入，收款 RMB</div>
+</div>
 </aside>
       <div class="admin-list-pane">
         <form class="admin-add-form" id="adminAddForm">
@@ -2917,7 +2925,7 @@
               <input class="admin-input" id="newItemName" type="text" placeholder="KV 01 Technical Shell" value="KV 01 Technical Shell" />
             </div>
             <div class="admin-field">
-              <label for="newItemPrice">Price (RMB ¥)</label>
+              <label for="newItemPrice" id="newItemPriceLabel">Price (RMB ¥)</label>
               <input class="admin-input" id="newItemPrice" type="number" min="1" step="1" value="920" />
             </div>
             <div class="admin-field full">
@@ -3543,6 +3551,36 @@
           maximumFractionDigits: c.dec
         });
       }
+
+      /* Admin currency: same RMB/USD as frontend, base price stored in RMB */
+      function adminPriceValue(rmb){ return state.curr==='USD' ? +(rmb*CURRENCIES.USD.rate).toFixed(2) : Math.round(rmb); }
+      function adminPriceToRMB(v){ v=Number(v)||0; return state.curr==='USD' ? Math.round(v/CURRENCIES.USD.rate) : Math.round(v); }
+      function refreshAdminCurrencyUI(){
+        document.querySelectorAll('.admin-curr-btn').forEach(b=>{
+          const on=b.dataset.adminCurr===state.curr;
+          b.classList.toggle('active',on);
+          b.style.background=on?'#111':'#fff'; b.style.color=on?'#fff':'#111';
+        });
+        const lbl=$('newItemPriceLabel'); if(lbl) lbl.textContent = state.curr==='USD' ? 'Price (USD $)' : 'Price (RMB ¥)';
+        const note=$('adminCurrNote'); if(note) note.textContent = state.curr==='USD' ? '后台价格按 USD 输入，自动换算 RMB 收款' : '后台价格按 RMB 输入，收款 RMB';
+        const inp=$('newItemPrice'); if(inp) inp.step = state.curr==='USD' ? '0.01' : '1';
+      }
+      document.querySelectorAll('.admin-curr-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const next=btn.dataset.adminCurr;
+          if(next===state.curr){ refreshAdminCurrencyUI(); return; }
+          const inp=$('newItemPrice');
+          const curRMB = inp ? adminPriceToRMB(inp.value) : 0;
+          state.curr=next;
+          document.querySelectorAll('.curr-opt').forEach(o=>o.classList.toggle('active',o.dataset.curr===next));
+          const cc=$('currCode'); if(cc) cc.textContent=next;
+          document.querySelectorAll('[data-usd]').forEach(el=>{ el.textContent=formatPrice(parseFloat(el.dataset.usd)||0); });
+          if(inp) inp.value=adminPriceValue(curRMB);
+          refreshAdminCurrencyUI();
+          if(typeof renderAdminHotspots==='function') renderAdminHotspots();
+          if(typeof renderAdminPreviewDots==='function') renderAdminPreviewDots();
+        });
+      });
 
       /* --- BAG DRAWER & SIDEBAR CHECKOUT / PAYMENT --- */
       function buildFallbackQR(seedText) {
@@ -4375,6 +4413,10 @@
           );
         };
 
+        const _inp=$('newItemPrice'); const _curRMB=_inp? (oldCurr==='USD'? Math.round((Number(_inp.value)||0)/CURRENCIES.USD.rate) : Math.round(Number(_inp.value)||0)) : 0;
+        if(_inp) _inp.value=adminPriceValue(_curRMB);
+        refreshAdminCurrencyUI();
+        if(typeof renderAdminHotspots==='function') renderAdminHotspots();
         const priceEls = Array.from(document.querySelectorAll('[data-usd]'));
         const oldC = CURRENCIES[oldCurr];
         const newC = CURRENCIES[nextCurr];
@@ -4894,7 +4936,7 @@
           <div class="admin-hs-row${i === state.adminHotspotIdx ? ' active' : ''}" data-hs="${i}">
             <div class="admin-hs-grid">
               <input class="admin-input" data-hs-field="name" value="${escAttr(it.name)}" placeholder="Product name" aria-label="Product name" />
-              <input class="admin-input" data-hs-field="price" type="number" min="0" step="10" value="${it.price}" placeholder="Price" aria-label="Price USD" />
+              <input class="admin-input" data-hs-field="price" type="number" min="0" step="${state.curr==='USD'?'0.01':'1'}" value="${adminPriceValue(it.price)}" placeholder="Price ${state.curr}" aria-label="Price ${state.curr}" />
               <input class="admin-input" data-hs-field="colour" value="${escAttr(it.colour)}" placeholder="Colour" aria-label="Colour" />
               <select class="admin-hs-select" data-hs-field="side" aria-label="Tag side">
                 <option value="left"${it.side === 'left' ? ' selected' : ''}>Left</option>
@@ -4943,7 +4985,7 @@
         if (!item) return;
 
         if (field === 'price') {
-          item.price = Math.max(0, Number(e.target.value) || 0);
+          item.price = Math.max(0, adminPriceToRMB(e.target.value));
         } else {
           item[field] = e.target.value;
         }
@@ -5487,7 +5529,7 @@
         const collab = $('newCollab').value.trim() || 'Kuro × VEX';
         const season = $('newSeason').value.trim() || 'AW26';
         const itemName = $('newItemName').value.trim() || 'KV 01 Technical Shell';
-        const itemPrice = Math.max(1, Number($('newItemPrice').value) || 920);
+        const itemPrice = Math.max(1, adminPriceToRMB($('newItemPrice').value) || 920);
         const rawUrl = $('newImgUrl').value.trim();
         const imgSrc = state.newUploadDataUrl || (rawUrl.startsWith('http') || rawUrl.startsWith('data:') ? rawUrl : DEFAULT_LOOKS[0].img);
         const autoBg = $('adminAutoBg') ? $('adminAutoBg').checked : false;
