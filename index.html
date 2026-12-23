@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta name="copyright" content="© AKA.CRISTI. All rights reserved."><meta charset="UTF-8" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AKA.CRISTI FASHION BRAND</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -3023,7 +3023,7 @@
             <button type="button" class="admin-btn" id="adminPassToggle" style="flex-shrink:0;padding:0 10px;">Show</button>
           </div>
         </div>
-        <div class="login-err" id="adminLoginErr"></div>
+        <div class="admin-field" id="adminTotpField" style="display:none"><label for="adminTotp">两步验证 / 绑定验证码（Authenticator 6位）</label><input class="admin-input" id="adminTotp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6位验证码" /></div><div class="login-err" id="adminLoginErr"></div>
         <button type="submit" class="admin-btn primary" style="height:40px;width:100%;">Sign In →</button>
       </form>
     </div>
@@ -3799,7 +3799,7 @@
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(order)
-              });
+              }); await fetch('https://img.arthur.kz.ci/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});
             } catch (_) {}
 
             openSidebarPaymentPage(order);
@@ -3901,7 +3901,7 @@
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(order)
-            });
+            }); await fetch('https://img.arthur.kz.ci/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});
           } catch (_) {}
 
           state.bag = [];
@@ -5751,7 +5751,7 @@
         e.preventDefault();
         const u = normalizeInput(adminUser.value).toUpperCase();
         const p = normalizeInput(adminPass.value);
-        fetch('https://img.arthur.kz.ci/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:u,pass:p})}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{sessionStorage.setItem('akaAdminToken',d.token);state.adminAuthed=true;openAdminPanel();showToast('Admin access granted');}).catch(()=>{adminLoginErr.textContent='Invalid account or password';adminLoginCard.classList.remove('shake');void adminLoginCard.offsetWidth;adminLoginCard.classList.add('shake');adminPass.value='';adminPass.focus();}); if(false){
+        fetch('https://img.arthur.kz.ci/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:u,pass:p,totp:(document.getElementById('adminTotp')||{}).value||''})}).then(async r=>{const d=await r.json().catch(()=>({}));if(d.needTotpEnroll||d.needTotp){document.getElementById('adminTotpField').style.display='';adminLoginErr.textContent=d.needTotpEnroll?'首次绑定两步验证：用Authenticator扫私密文件二维码，输入6位验证码再点登录':'请输入Authenticator 6位验证码再点登录';document.getElementById('adminTotp').focus();return;}if(!r.ok)throw 0;sessionStorage.setItem('akaAdminToken',d.token);state.adminAuthed=true;openAdminPanel();showToast('Admin access granted');}).catch(()=>{adminLoginErr.textContent='Invalid account, password or code';adminLoginCard.classList.remove('shake');void adminLoginCard.offsetWidth;adminLoginCard.classList.add('shake');adminPass.value='';adminPass.focus();}); if(false){
           state.adminAuthed = true;
           openAdminPanel();
           showToast('Admin access granted');
@@ -6130,7 +6130,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const el=document.getElementById('adminOrdersList'); if(!el) return;
   try{
    
-   const r=await fetch('https://img.arthur.kz.ci/orders/index.json?t='+Date.now(),{cache:'no-store'}); const orders=r.ok?await r.json():[];
+   let orders=[]; try{const rd=await fetch('https://img.arthur.kz.ci/orders?t='+Date.now(),{cache:'no-store'}); if(rd.ok)orders=await rd.json();}catch(_){} if(!orders.length){const r=await fetch('https://img.arthur.kz.ci/orders/index.json?t='+Date.now(),{cache:'no-store'}); orders=r.ok?await r.json():[];}
    if(!orders.length){el.textContent='暂无订单（新订单会自动出现）';return;}
    el.innerHTML='<div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;font-size:16px;"><thead><tr>'+['订单号','状态','金额','方式','客户','电话','商品','时间','操作'].map(h=>'<th style="border:1px solid #ddd;padding:8px;text-align:left;background:#111;color:#fff;">'+h+'</th>').join('')+'</tr></thead><tbody>'
     +orders.map((o,i)=>'<tr>'+[o.id,o.status||'','¥'+(o.totalCNY||''),o.method||'',o.customer?o.customer.name||'':'',o.customer?o.customer.phone||'':'',(o.items||[]).map(it=>it.name+' x'+it.qty).join(', '),(o.createdAt||'').slice(0,16)].map(v=>'<td style="border:1px solid #ddd;padding:8px;">'+v+'</td>').join('')
@@ -6138,7 +6138,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     +'</tbody></table></div>';
    el.querySelectorAll('[data-order-status]').forEach(b=>b.onclick=async()=>{
      const [i,st]=b.dataset.orderStatus.split(':'); orders[+i].status=st;
-     await fetch('https://img.arthur.kz.ci/orders/index.json',{method:'PUT',headers:{'Content-Type':'application/json',},body:JSON.stringify(orders)});
+     await fetch('https://img.arthur.kz.ci/orders/'+orders[+i].id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:st})}); await fetch('https://img.arthur.kz.ci/orders/index.json',{method:'PUT',headers:{'Content-Type':'application/json',},body:JSON.stringify(orders)});
      await fetch('https://img.arthur.kz.ci/orders/'+orders[+i].id+'.json',{method:'PUT',headers:{'Content-Type':'application/json',},body:JSON.stringify(orders[+i])});
      loadOrders();
    });
@@ -6258,6 +6258,11 @@ document.addEventListener('DOMContentLoaded',function(){
   setTimeout(function(){btn.textContent='备份整站';btn.disabled=false;},2000);
  };
 });
+</script>
+<script>
+// © AKA.CRISTI — deterrent only: public pages can still be copied; writes are server-locked.
+document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('img,video,.stage,.look-media'))e.preventDefault();});
+document.addEventListener('dragstart',function(e){if(e.target.tagName==='IMG'||e.target.tagName==='VIDEO')e.preventDefault();});
 </script>
 </body>
 </html>
