@@ -3051,7 +3051,7 @@
   </div>
 
   <!-- LOADER -->
-  <div class="loader" id="loader">
+  <script>/*admin-direct-no-loader*/if(new URLSearchParams(location.search).get('admin'))document.write('<style>#loader{display:none!important}</style>');</script><div class="loader" id="loader">
     <img class="loader-face" id="loaderFace" src="loading/01.jpg" alt="">
     <div class="loader-word" id="loaderWord">AKA.CRISTI</div>
     <div class="loader-bar"><i></i></div>
@@ -6178,7 +6178,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.onclick=()=>showTab(btn.dataset.adminTab));
  showTab('erp'); const _eb=document.getElementById('adminErpBtn'); if(_eb)_eb.onclick=()=>showTab('erp');
  const _at=new URLSearchParams(location.search).get('admin');
- if(['images','video','payment'].includes(_at)){showTab(_at);setTimeout(()=>{const b=document.getElementById('adminBtn');if(b)b.click();},600);}
+ if(['images','video','payment'].includes(_at)){showTab(_at);const _l=document.getElementById('loader');if(_l)_l.style.display='none';setTimeout(()=>{const b=document.getElementById('adminBtn');if(b)b.click();},100);}
  window.addEventListener('message',e=>{if(e.data&&e.data.type==='aka-admin-tab')showTab(e.data.tab);});
 
 });
