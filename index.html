@@ -2885,7 +2885,7 @@
         </label>
         <button class="admin-btn primary" id="adminAddToggle">+ Add Look</button>
         <button class="admin-btn" id="adminResetBtn">Reset Defaults</button>
-        <button class="admin-btn primary" id="adminSaveBtn" style="background:#16a34a;border-color:#16a34a;">Save Changes</button>
+        <button type="button" class="admin-btn" id="adminErpBtn">ERP</button><button class="admin-btn primary" id="adminSaveBtn" style="background:#16a34a;border-color:#16a34a;">Save Changes</button>
         <button class="admin-btn primary" id="adminExportBtn" style="background:var(--blue);border-color:var(--blue);">Download Site (.html)</button>
         <button class="admin-btn" id="adminLockBtn">Lock</button>
         <button class="close-btn" id="adminClose" aria-label="Close">×</button>
@@ -5813,7 +5813,17 @@
         if (!state.imgRect) return;
         state.zooming = true;
         const look = LOOKS[state.idx];
-        lensImg.src = look.img;
+        let lensVid=document.getElementById('lensVideo');
+        if(look.video){
+          if(!lensVid){lensVid=document.createElement('video');lensVid.id='lensVideo';lensVid.className='lens-img';lensVid.muted=true;lensVid.loop=true;lensVid.playsInline=true;lensImg.parentNode.insertBefore(lensVid,lensImg);}
+          const stageVid=document.querySelector('video[src="'+look.video+'"]');
+          if(lensVid.src!==look.video)lensVid.src=look.video;
+          if(stageVid&&isFinite(stageVid.currentTime))try{lensVid.currentTime=stageVid.currentTime;}catch(e){}
+          lensVid.style.display='block';lensImg.style.display='none';lensVid.play().catch(()=>{});
+        }else{
+          if(lensVid){lensVid.pause();lensVid.style.display='none';}
+          lensImg.style.display='block';lensImg.src = look.img;
+        }
         lens.classList.add('active');
         updateZoom(x, y);
         setCursorLabel('Zoom');
@@ -5830,6 +5840,7 @@
         const relX = x - r.left;
         const relY = y - r.top;
         lensImg.style.left = (115 - relX * z) + 'px';
+        const _lv=document.getElementById('lensVideo'); if(_lv&&_lv.style.display!=='none'){_lv.style.width=lensImg.style.width;_lv.style.height=lensImg.style.height;_lv.style.left=lensImg.style.left;_lv.style.top=(115-relY*z)+'px';_lv.style.objectFit='cover';}
         lensImg.style.top = (115 - relY * z) + 'px';
       }
 
@@ -6165,7 +6176,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(body) body.style.gridTemplateColumns=showPreview?'minmax(0,1.1fr) minmax(320px,.9fr)':'minmax(0,1fr)';
  }
  document.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.onclick=()=>showTab(btn.dataset.adminTab));
- showTab('erp');
+ showTab('erp'); const _eb=document.getElementById('adminErpBtn'); if(_eb)_eb.onclick=()=>showTab('erp');
  const _at=new URLSearchParams(location.search).get('admin');
  if(['images','video','payment'].includes(_at)){showTab(_at);setTimeout(()=>{const b=document.getElementById('adminBtn');if(b)b.click();},600);}
  window.addEventListener('message',e=>{if(e.data&&e.data.type==='aka-admin-tab')showTab(e.data.tab);});
