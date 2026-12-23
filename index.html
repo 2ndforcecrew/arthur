@@ -6156,7 +6156,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const listPane=document.querySelector('.admin-list-pane');
  const orders=document.getElementById('adminOrdersBox');
  if(listPane&&orders) listPane.prepend(orders);
- if(orders) orders.remove(); const erpBox=document.getElementById('adminErpBox'); const sections={erp:erpBox,images:document.getElementById('adminList'),video:document.getElementById('adminVideoBox'),payment:document.getElementById('adminPayBox')};
+ if(orders) orders.remove(); ['adminPayBox','adminVideoBox'].forEach(id=>{const el=document.getElementById(id); if(el&&listPane)listPane.appendChild(el);}); const erpBox=document.getElementById('adminErpBox'); const sections={erp:erpBox,images:document.getElementById('adminList'),video:document.getElementById('adminVideoBox'),payment:document.getElementById('adminPayBox')};
  const addForm=document.getElementById('adminAddForm');
  const groups={erp:[erpBox],images:[addForm,sections.images],video:[sections.video],payment:[sections.payment]};
  function showTab(tab){
