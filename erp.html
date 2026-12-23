@@ -1107,7 +1107,7 @@ function switchTab(tab) {
       }
 
       document.querySelectorAll('#navTabs .nav-pill').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
-      document.querySelectorAll('[data-ext]').forEach(b=>b.onclick=()=>{if(window.parent!==window)window.parent.postMessage({type:'aka-admin-tab',tab:b.dataset.ext},'*');else location.href='https://akast.cn/?admin='+b.dataset.ext;});
+      document.querySelectorAll('[data-ext]').forEach(b=>b.onclick=()=>{if(window.parent!==window&&/akast\.cn/.test(document.referrer))window.parent.postMessage({type:'aka-admin-tab',tab:b.dataset.ext},'*');else location.href='https://akast.cn/?admin='+b.dataset.ext;});
       switchTab('overview');
       /* 打开ERP自动同步网站商品：网站后台加的产品自动入ERP，库存/条码保留 */
       (async()=>{
