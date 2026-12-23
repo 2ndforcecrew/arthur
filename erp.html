@@ -714,6 +714,7 @@
         document.querySelectorAll('[data-edit-prod]').forEach(b => b.onclick = () => openProdModal(Number(b.dataset.editProd)));
 
         $('syncWebProdsBtn').onclick = async () => {
+          showToast('正在读取网站商品…');
           try {
             const r = await fetch(`${R2_BASE}/config.json?t=${Date.now()}`, { cache: 'no-store' });
             if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -745,7 +746,7 @@
             saveProducts(list);
             showToast(`同步完成，新增 ${added} 个网站商品`);
             renderProducts();
-          } catch (err) { alert('同步网站商品失败：' + err.message); }
+          } catch (err) { showToast('同步失败：'+err.message+'，请打开 akast.cn/erp.html 线上版'); alert('同步网站商品失败：' + err.message); }
         };
       }
 
@@ -1024,7 +1025,7 @@ function switchTab(tab) {
           saveProducts(list);
           showToast('已读取网站数据：共 '+list.length+' 款，新增 '+added+'，更新价钱 '+updated);
           switchTab(activeTab);
-        }catch(e){}
+        }catch(e){showToast('读取网站数据失败，请打开 akast.cn/erp.html 线上版');}
       })();
     })();
   </script>
