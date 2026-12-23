@@ -2773,7 +2773,7 @@
           <button class="curr-opt" data-curr="USD"><span>USD</span><span>$</span></button>
         </div>
       </div>
-      <button class="u-link" id="langToggle" type="button">中文</button><button class="u-link nav-admin" id="adminBtn" data-cursor="Admin">Admin</button>
+      <button class="u-link" id="trackBtn" type="button">Track Order</button><button class="u-link" id="langToggle" type="button">中文</button><button class="u-link nav-admin" id="adminBtn" data-cursor="Admin">Admin</button>
       
       <button class="u-link bag-btn" id="bagBtn" data-cursor="">
         Check (<span class="bag-count-mask"><span class="bag-count" id="bagCount">0</span></span>)
@@ -3802,7 +3802,7 @@
               }); await fetch('https://img.arthur.kz.ci/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});
             } catch (_) {}
 
-            openSidebarPaymentPage(order);
+            if(window.akaRememberOrder)akaRememberOrder(order.id,phone||email);openSidebarPaymentPage(order);
           });
         };
 
@@ -3911,14 +3911,14 @@
             <div class="co-wrap">
               <div class="pay-box" style="padding:26px 18px;">
                 <span class="pay-order-pill" style="background:rgba(22,163,74,.14);color:#15803d;">PAYMENT SUBMITTED ✓</span>
-                <div style="font-size:18px;font-weight:500;margin-top:4px;">订单已提交 · ${order.id}</div>
+                <div style="font-size:18px;font-weight:500;margin-top:4px;">订单已提交 Order Confirmed</div><div style="font-size:34px;font-weight:700;letter-spacing:.02em;margin:10px 0;">${order.id}</div><button type="button" class="checkout-btn" id="copyOrderBtn">复制订单号 Copy Order No.</button><p class="pay-note">请截图保存订单号，可在首页 Track Order 查询订单随时查进度。</p>
                 <div class="pay-amount" style="font-size:22px;">${amountLabel}</div>
                 <p class="pay-note">付款信息已同步至云端订单库，我们将尽快为您安排发货并发送物流单号。</p>
                 <button type="button" class="checkout-btn" id="payDoneClose">Continue Browsing</button>
               </div>
             </div>
           `;
-          $('payDoneClose').addEventListener('click', closeAllPanels);
+          $('payDoneClose').addEventListener('click', closeAllPanels);var cb=$('copyOrderBtn');if(cb)cb.addEventListener('click',function(){navigator.clipboard&&navigator.clipboard.writeText(order.id);cb.textContent='已复制 Copied ✓'});
           showToast(`订单 ${order.id} 付款登记成功`);
         });
       }
@@ -6199,7 +6199,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </script><script>document.addEventListener('pointerdown',()=>document.querySelectorAll('video').forEach(v=>{v.muted=false;v.volume=1;v.play().catch(()=>{})}),{once:true});</script>
 <script>
 (function(){
- var pairs=[['Fullscreen','全屏'],['Admin','后台'],['Account','账户'],['Check','结账'],['CHECK OUT','结账'],['Check Out','结账'],['Checkout','结账'],['Add to Bag','加入购物袋'],['ADD TO BAG','加入购物袋'],['Size','尺码'],['Search','搜索'],['Home','首页'],['Shop','商店'],['Index','目录'],['Close','关闭'],['Remove','移除'],['Subtotal','小计'],['Shipping','运费'],['Total','总计'],['Free','免邮'],['国内免邮 / Intl $25','Free in China / Intl $25'],['微信支付 WeChat Pay','WeChat Pay'],['支付宝 Alipay','Alipay'],['订单管理','Orders'],['图片上传','Image Upload'],['视频上传','Video Upload'],['付款管理','Payment'],['删除整套','Delete Look'],['删除图片','Delete Image'],['加载中…','Loading…'],['已付款','Paid'],['已发货','Shipped'],['取消','Cancel'],['DRAG','拖动'],[' TO BROWSE',' 浏览'],['HOLD','按住'],[' TO ZOOM',' 放大']];
+ var pairs=[['Fullscreen','全屏'],['Admin','后台'],['Account','账户'],['Check','结账'],['Track Order','查询订单'],['CHECK OUT','结账'],['Check Out','结账'],['Checkout','结账'],['Add to Bag','加入购物袋'],['ADD TO BAG','加入购物袋'],['Size','尺码'],['Search','搜索'],['Home','首页'],['Shop','商店'],['Index','目录'],['Close','关闭'],['Remove','移除'],['Subtotal','小计'],['Shipping','运费'],['Total','总计'],['Free','免邮'],['国内免邮 / Intl $25','Free in China / Intl $25'],['微信支付 WeChat Pay','WeChat Pay'],['支付宝 Alipay','Alipay'],['订单管理','Orders'],['图片上传','Image Upload'],['视频上传','Video Upload'],['付款管理','Payment'],['删除整套','Delete Look'],['删除图片','Delete Image'],['加载中…','Loading…'],['已付款','Paid'],['已发货','Shipped'],['取消','Cancel'],['DRAG','拖动'],[' TO BROWSE',' 浏览'],['HOLD','按住'],[' TO ZOOM',' 放大']];
  var btn=document.getElementById('langToggle');
  var lang=localStorage.getItem('akaLang')||'en';
  function apply(){
@@ -6281,6 +6281,52 @@ document.addEventListener('DOMContentLoaded',function(){
 // © AKA.CRISTI — deterrent only: public pages can still be copied; writes are server-locked.
 document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('img,video,.stage,.look-media'))e.preventDefault();});
 document.addEventListener('dragstart',function(e){if(e.target.tagName==='IMG'||e.target.tagName==='VIDEO')e.preventDefault();});
+</script>
+
+<div id="trackModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,10,10,.55);align-items:center;justify-content:center;padding:16px">
+ <div style="background:#FAFAF8;color:#0A0A0A;max-width:560px;width:100%;max-height:90vh;overflow:auto;border-radius:18px;padding:26px;font-size:16px;line-height:1.6">
+  <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:22px" id="trackTitle">查询订单 Track Order</strong><button id="trackClose" style="font-size:20px;background:none;border:0;cursor:pointer;color:#0A0A0A">✕</button></div>
+  <div id="trackRecent" style="margin:12px 0"></div>
+  <input id="trackId" placeholder="订单号 Order No. AKxxxxxxxx" style="width:100%;padding:13px;margin:6px 0;border:1px solid #bbb;border-radius:10px;font-size:16px;color:#0A0A0A;background:#fff;box-sizing:border-box">
+  <input id="trackContact" placeholder="下单手机号或邮箱 Phone / Email" style="width:100%;padding:13px;margin:6px 0;border:1px solid #bbb;border-radius:10px;font-size:16px;color:#0A0A0A;background:#fff;box-sizing:border-box">
+  <button id="trackGo" style="width:100%;padding:14px;margin-top:8px;background:#0A0A0A;color:#fff;border:0;border-radius:999px;font-size:16px;cursor:pointer">查询 Query</button>
+  <div id="trackResult" style="margin-top:16px"></div>
+ </div>
+</div>
+<script>
+(function(){
+ var zh=function(){return document.documentElement.lang==='zh'||localStorage.getItem('akaLang')==='zh'};
+ function recent(){try{return JSON.parse(localStorage.getItem('akaMyOrders')||'[]')}catch(e){return[]}}
+ window.akaRememberOrder=function(id,contact){var r=recent().filter(function(x){return x.id!==id});r.unshift({id:id,contact:contact||''});localStorage.setItem('akaMyOrders',JSON.stringify(r.slice(0,5)))};
+ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function open(){var m=document.getElementById('trackModal');m.style.display='flex';
+  var r=recent();document.getElementById('trackRecent').innerHTML=r.length?('<div style="color:#333">'+(zh()?'本机最近订单：':'Recent orders: ')+r.map(function(x){return '<button data-track-recent="'+esc(x.id)+'" data-contact="'+esc(x.contact)+'" style="margin:4px;padding:8px 14px;border-radius:999px;border:1px solid #0A0A0A;background:#fff;color:#0A0A0A;font-size:16px;cursor:pointer">'+esc(x.id)+'</button>'}).join('')+'</div>'):'';
+  document.querySelectorAll('[data-track-recent]').forEach(function(b){b.onclick=function(){document.getElementById('trackId').value=b.dataset.trackRecent;document.getElementById('trackContact').value=b.dataset.contact||'';query()}});
+ }
+ function close(){document.getElementById('trackModal').style.display='none'}
+ async function query(){
+  var id=document.getElementById('trackId').value.trim(),contact=document.getElementById('trackContact').value.trim(),box=document.getElementById('trackResult');
+  if(!id||!contact){box.textContent=zh()?'请填订单号同手机号/邮箱':'Enter order no. and phone/email';return}
+  box.textContent=zh()?'查询中…':'Searching…';
+  try{
+   var r=await fetch('https://img.arthur.kz.ci/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,contact:contact})});
+   if(!r.ok)throw 0;var o=await r.json();window.akaRememberOrder(o.id,contact);
+   var steps=zh()?['已下单','已付款/核账中','已发货','已完成']:['Placed','Paid / Verifying','Shipped','Completed'];
+   var idx=o.status==='COMPLETED'?3:(o.status==='SHIPPED'?2:((o.status==='PAID'||o.status==='PAID_SUBMITTED')?1:0));
+   var prog=steps.map(function(s,i){return '<span style="display:inline-block;padding:6px 10px;margin:2px;border-radius:999px;font-size:16px;'+(i<=idx?'background:#0A0A0A;color:#fff':'background:#e4e4e4;color:#333')+'">'+s+'</span>'}).join(' → ');
+   box.innerHTML='<div style="font-size:20px"><strong>'+esc(o.id)+'</strong> · '+esc(o.displayTotal||('¥'+(o.totalCNY||'')))+'</div><div style="margin:12px 0">'+prog+'</div>'
+    +'<div>'+(o.items||[]).map(function(i){return esc(i.name)+' '+(i.size?esc(i.size)+' ':'')+'×'+i.qty}).join('<br>')+'</div>'
+    +'<div style="margin-top:10px">'+esc(o.customer.name)+' · '+esc(o.customer.addr)+'</div>'
+    +(o.trackingNo?'<div style="margin-top:10px">'+esc(o.carrier)+' <strong>'+esc(o.trackingNo)+'</strong> <button id="trackCopy" style="padding:6px 14px;border-radius:999px;border:1px solid #0A0A0A;background:#fff;color:#0A0A0A;font-size:16px;cursor:pointer">'+(zh()?'复制单号':'Copy')+'</button></div>':'<div style="margin-top:10px;color:#333">'+(zh()?'快递单号发货后显示':'Tracking appears after dispatch')+'</div>')
+    +'<div style="margin-top:14px;color:#333">'+(zh()?'售后：联系客服并提供订单号 ':'After-sales: contact us with order no. ')+esc(o.id)+'</div>';
+   var cp=document.getElementById('trackCopy');if(cp)cp.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(o.trackingNo);cp.textContent=zh()?'已复制':'Copied'};
+  }catch(e){box.textContent=zh()?'查不到订单，请核对订单号同手机号/邮箱':'Order not found. Check order no. and phone/email.'}
+ }
+ document.getElementById('trackBtn').onclick=open;
+ document.getElementById('trackClose').onclick=close;
+ document.getElementById('trackGo').onclick=query;
+ document.getElementById('trackModal').addEventListener('click',function(e){if(e.target.id==='trackModal')close()});
+})();
 </script>
 </body>
 </html>
