@@ -2774,7 +2774,7 @@
         </div>
       </div>
       <button class="u-link" id="langToggle" type="button">中文</button><button class="u-link nav-admin" id="adminBtn" data-cursor="Admin">Admin</button>
-      <button class="u-link nav-account" id="accountBtn" data-cursor="">Account</button>
+      
       <button class="u-link bag-btn" id="bagBtn" data-cursor="">
         Bag (<span class="bag-count-mask"><span class="bag-count" id="bagCount">0</span></span>)
       </button>
@@ -5775,12 +5775,6 @@
         if (state.adminAuthed) openAdminPanel();
         else openAdminLogin();
       });
-
-      /* --- ACCOUNT --- */
-      $('accountBtn').addEventListener('click', () => {
-        showToast('AKA.CRISTI Archive — Member portal coming AW26');
-      });
-
       /* ==================== FULLSCREEN MODE ==================== */
       function toggleFullscreen() {
         state.fs = !state.fs;
