@@ -1008,6 +1008,23 @@ function switchTab(tab) {
 
       document.querySelectorAll('#navTabs .nav-pill').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
       switchTab('overview');
+      /* 打开ERP自动同步网站商品：网站后台加的产品自动入ERP，库存/条码保留 */
+      (async()=>{
+        try{
+          const r=await fetch(`${R2_BASE}/config.json?t=${Date.now()}`,{cache:'no-store'});
+          if(!r.ok)return; const cfg=await r.json();
+          let list=loadProducts().filter(p=>!(['AK07TRENCHCM','AK07BOOTBLKL','VR03PARKASLM'].includes(p.barcode)&&Number(p.stock||0)===0));
+          let added=0,updated=0;
+          for(const look of (cfg.looks||[]))for(const it of (look.items||[])){
+            const ex=list.find(p=>p.name===it.name);
+            if(ex){ if(Number(ex.priceCNY)!==Number(it.price||0)){ex.priceCNY=Number(it.price||0);updated++;} ex.img=look.img||ex.img; }
+            else{list.push({spu:it.code||it.id||'AK',name:it.name,color:it.colour||'Black',size:'M',priceCNY:Number(it.price||0),stock:0,safety:5,active:true,sort:list.length+1,barcode:genBarcode(it.code||it.id,it.colour||'BLK','M'),img:look.img||'',video:look.video||''});added++;}
+          }
+          saveProducts(list);
+          if(added||updated)showToast('已自动同步网站商品：新增 '+added+'，更新价钱 '+updated);
+          switchTab(activeTab);
+        }catch(e){}
+      })();
     })();
   </script>
 </body>
