@@ -6238,5 +6238,26 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ var save=document.getElementById('adminSaveBtn'); if(!save)return;
+ var btn=document.createElement('button');btn.type='button';btn.className='admin-btn';btn.id='adminBackupBtn';btn.textContent='备份整站';btn.style.cssText='font-size:16px;background:#111;color:#fff';
+ save.parentNode.insertBefore(btn,save);
+ btn.onclick=async function(){
+  btn.textContent='备份中…';btn.disabled=true;
+  try{
+   var zip=new JSZip();
+   var files=[['index.html','index.html'],['erp.html','erp.html'],['config.json','https://img.arthur.kz.ci/config.json?t='+Date.now()]];
+   for(var i=0;i<files.length;i++){var r=await fetch(files[i][1],{cache:'no-store'});if(!r.ok)throw new Error(files[i][0]+' '+r.status);zip.file(files[i][0],await r.text());}
+   zip.file('恢复说明.txt','AKA.CRISTI 整站备份\n备份时间: '+new Date().toLocaleString()+'\nindex.html / erp.html 上传回 GitHub 仓库 2ndforcecrew/arthur 覆盖同名文件。\nconfig.json 是网站设定（产品/价格/收款/音乐），恢复时登录后台后上传覆盖，或交 ST 处理。\n图片视频音乐原文件在 Cloudflare R2，config.json 内有全部地址。');
+   var blob=await zip.generateAsync({type:'blob'});
+   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aka-cristi-whole-site-backup-'+new Date().toISOString().slice(0,10)+'.zip';a.click();URL.revokeObjectURL(a.href);
+   btn.textContent='备份完成';
+  }catch(e){btn.textContent='备份失败';alert('备份失败：'+e.message);}
+  setTimeout(function(){btn.textContent='备份整站';btn.disabled=false;},2000);
+ };
+});
+</script>
 </body>
 </html>
