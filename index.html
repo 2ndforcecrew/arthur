@@ -2879,13 +2879,13 @@
         <span class="admin-badge" id="adminSaveStatus" style="background:rgba(22,163,74,.12);color:#15803d;">SAVED</span>
       </div>
       <div class="admin-actions">
-        <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink);margin-right:4px;cursor:pointer;">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:16px;color:var(--ink);margin-right:4px;cursor:pointer;">
           <input type="checkbox" id="adminAutoBg" style="accent-color:var(--ink);" />
           Auto Remove BG / Grid
         </label>
         <button class="admin-btn primary" id="adminAddToggle">+ Add Look</button>
         <button class="admin-btn" id="adminResetBtn">Reset Defaults</button>
-        <button type="button" class="admin-btn" id="adminErpBtn">ERP</button><button class="admin-btn primary" id="adminSaveBtn" style="background:#16a34a;border-color:#16a34a;">Save Changes</button>
+        <span style="display:inline-flex;gap:6px;align-items:center" title="后台货币"><button type="button" class="admin-curr-btn active" data-admin-curr="RMB" style="font-size:16px;padding:8px 14px;border:2px solid #111;background:#111;color:#fff;border-radius:999px;cursor:pointer">RMB ¥</button><button type="button" class="admin-curr-btn" data-admin-curr="USD" style="font-size:16px;padding:8px 14px;border:2px solid #111;background:#fff;color:#111;border-radius:999px;cursor:pointer">USD $</button></span><span id="adminCurrNote" style="font-size:16px;color:#111">后台价格按 RMB 输入，收款 RMB</span><button type="button" class="admin-btn" id="adminErpBtn">ERP</button><button class="admin-btn primary" id="adminSaveBtn" style="background:#16a34a;border-color:#16a34a;">Save Changes</button>
         <button class="admin-btn primary" id="adminExportBtn" style="background:var(--blue);border-color:var(--blue);">Download Site (.html)</button>
         <button class="admin-btn" id="adminLockBtn">Lock</button>
         <button class="close-btn" id="adminClose" aria-label="Close">×</button>
@@ -2896,14 +2896,6 @@
 <button type="button" class="admin-side-btn" data-admin-tab="images">图片上传</button>
 <button type="button" class="admin-side-btn" data-admin-tab="video">视频上传</button>
 <button type="button" class="admin-side-btn" data-admin-tab="payment">付款管理</button>
-<div style="margin-top:18px;padding-top:14px;border-top:1px solid #ddd;">
-<div style="font-size:16px;margin-bottom:8px;">货币 Currency</div>
-<div style="display:flex;gap:8px;">
-<button type="button" class="admin-curr-btn active" data-admin-curr="RMB" style="flex:1;font-size:16px;padding:10px 0;border:2px solid #111;background:#111;color:#fff;border-radius:999px;cursor:pointer;">RMB ¥</button>
-<button type="button" class="admin-curr-btn" data-admin-curr="USD" style="flex:1;font-size:16px;padding:10px 0;border:2px solid #111;background:#fff;color:#111;border-radius:999px;cursor:pointer;">USD $</button>
-</div>
-<div id="adminCurrNote" style="font-size:16px;margin-top:8px;color:#555;">后台价格按 RMB 输入，收款 RMB</div>
-</div>
 </aside>
       <div class="admin-list-pane"><div id="adminErpBox" style="display:none"><iframe src="erp.html" title="ERP" style="width:100%;height:82vh;border:0;background:#e4e4e4"></iframe></div>
         <form class="admin-add-form" id="adminAddForm">
