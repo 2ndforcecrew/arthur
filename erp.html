@@ -201,13 +201,17 @@
     <div class="topbar-inner">
       <div class="brand-title"><span class="dot-red"></span> AKA.CRISTI · 本地 ERP</div>
       <nav class="nav-pills" id="navTabs">
-        <button type="button" class="nav-pill active" data-tab="overview">总览</button>
-        <button type="button" class="nav-pill" data-tab="orders">订单管理</button>
-        <button type="button" class="nav-pill" data-tab="shipping">发货管理</button>
-        <button type="button" class="nav-pill" data-tab="products">商品管理</button>
-        <button type="button" class="nav-pill" data-tab="inventory">库存管理</button>
+        <button type="button" class="nav-pill active" data-tab="overview">1.Dashboard经营仪表盘</button>
+        <button type="button" class="nav-pill" data-tab="orders">2.OMS订单管理</button>
+        <button type="button" class="nav-pill" data-tab="products">3.商品管理</button>
+        <button type="button" class="nav-pill" data-tab="sku">4.SKU管理</button>
+        <button type="button" class="nav-pill" data-tab="inventory">5.IMS库存管理</button>
+        <button type="button" class="nav-pill" data-tab="purchase">6.仓库与采购</button>
+        <button type="button" class="nav-pill" data-tab="shipping">7.物流发货管理</button>
+        <button type="button" class="nav-pill" data-tab="aftersale">8.售后管理</button>
+        <button type="button" class="nav-pill" data-tab="customers">9.客户管理</button>
+        <button type="button" class="nav-pill" data-tab="finance">10.财务与权限审计</button>
         <button type="button" class="nav-pill" data-tab="scanner">扫码枪工作台</button>
-        <button type="button" class="nav-pill" data-tab="customers">客户</button>
       </nav>
       <div style="display:flex;gap:8px"><button type="button" class="btn sm" id="backupAll">完整备份</button><button type="button" class="btn sm" id="restoreAll">恢复备份</button><input type="file" id="restoreFile" accept=".json" hidden></div>
     </div>
@@ -235,6 +239,9 @@
       const STORE_PRODUCTS = 'aka_local_erp_products_v1';
       const STORE_ORDERS = 'aka_local_erp_orders_v1';
       const STORE_SCAN_LOGS = 'aka_local_erp_scanlogs_v1';
+      const STORE_PURCHASES='aka_local_erp_purchases_v1';
+      const STORE_AFTERSALES='aka_local_erp_aftersales_v1';
+      const STORE_AUDIT='aka_local_erp_audit_v1';
       const R2_BASE = 'https://img.arthur.kz.ci';
       const USD_RATE = 0.138; // 1 RMB ≈ 0.138 USD
       const RMB_PER_USD = 7.25;
@@ -986,14 +993,90 @@ function renderInventory(){
  document.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{const [i,d]=b.dataset.inv.split(':');const list=loadProducts();list[+i].stock=Math.max(0,Number(list[+i].stock||0)+Number(d));saveProducts(list);renderInventory();});
  const g=document.querySelector('[data-goto-scan]');if(g)g.onclick=()=>switchTab('scanner');
 }
+
+function loadList(k){try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(_){return[]}}
+function saveList(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function audit(action,detail){const l=loadList(STORE_AUDIT);l.unshift({at:new Date().toISOString(),action,detail});saveList(STORE_AUDIT,l.slice(0,500))}
+function renderSku(){
+ const prods=loadProducts();const groups={};
+ prods.forEach(p=>{const k=p.spu||p.name;(groups[k]=groups[k]||[]).push(p)});
+ const rows=Object.entries(groups);
+ $('appMain').innerHTML=`<h1 class="page-h1">SKU管理（${prods.length} 个SKU · ${rows.length} 款）</h1>
+ <div class="panel"><div class="panel-head"><span class="panel-title">按款号分组，真实库存，不显示测试数据</span><button type="button" class="btn sm" id="skuAdd">+ 新增SKU</button></div>
+ <div class="table-wrap"><table><thead><tr><th>SPU/商品</th><th>分类</th><th>SKU数</th><th>售价/成本</th><th>总库存</th><th>状态</th></tr></thead><tbody>
+ ${rows.map(([k,list])=>{const f=list[0];return `<tr><td><strong>${esc(f.name)}</strong><div>${esc(k)}</div></td><td>${esc(f.category||'服装')}</td><td>${list.length} 个</td><td>${fmtRMB(f.priceCNY)} / ${Number(f.costCNY)>0?fmtRMB(f.costCNY):'成本未填'}</td><td><strong>${list.reduce((a,p)=>a+Number(p.stock||0),0)}</strong></td><td>${f.active!==false?'已上架':'已下架'}</td></tr>`}).join('')}
+ </tbody></table></div></div>`;
+ $('skuAdd').onclick=()=>switchTab('products');
+}
+function renderPurchase(){
+ const prods=loadProducts(),list=loadList(STORE_PURCHASES);
+ $('appMain').innerHTML=`<h1 class="page-h1">仓库与采购</h1>
+ <div class="panel"><div class="panel-head"><span class="panel-title">新建采购单（到货确认后才加库存）</span></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;padding:16px">
+ <input class="input" id="poSupplier" placeholder="供应商">
+ <select class="select" id="poSku">${prods.map((p,i)=>`<option value="${i}">${esc(p.name)} ${esc(p.color)}/${esc(p.size)}（${esc(p.barcode)}）</option>`).join('')}</select>
+ <input class="input" id="poQty" type="number" min="1" value="1" style="width:110px">
+ <input class="input" id="poCost" type="number" min="0" step="0.01" placeholder="单件成本¥" style="width:150px">
+ <button type="button" class="btn black" id="poCreate">创建采购单</button></div></div>
+ <div class="panel"><div class="panel-head"><span class="panel-title">采购单（${list.length}）</span></div>
+ ${list.length?`<div class="table-wrap"><table><thead><tr><th>采购单</th><th>供应商</th><th>商品</th><th>数量</th><th>成本</th><th>状态</th><th>操作</th></tr></thead><tbody>
+ ${list.map((x,i)=>`<tr><td><strong>${esc(x.id)}</strong><div>${fmtTime(x.at)}</div></td><td>${esc(x.supplier)}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${fmtRMB(x.qty*x.cost)}</td><td>${x.status==='RECEIVED'?'已到货入库':'待到货'}</td><td>${x.status==='RECEIVED'?'—':`<button type="button" class="btn sm red" data-recv="${i}">确认到货入库</button>`}</td></tr>`).join('')}
+ </tbody></table></div>`:'<p style="padding:16px">暂无采购单。</p>'}</div>`;
+ $('poCreate').onclick=()=>{const sup=$('poSupplier').value.trim(),p=prods[+$('poSku').value],qty=Math.max(1,Number($('poQty').value)||1),cost=Math.max(0,Number($('poCost').value)||0);
+  if(!sup)return alert('请填供应商');if(!p)return alert('请先同步或新增商品');
+  const l=loadList(STORE_PURCHASES);l.unshift({id:'PO'+Date.now(),at:new Date().toISOString(),supplier:sup,barcode:p.barcode,name:p.name,qty,cost,status:'PENDING'});saveList(STORE_PURCHASES,l);audit('创建采购单',sup+' '+p.name+' ×'+qty);showToast('采购单已创建');renderPurchase();};
+ document.querySelectorAll('[data-recv]').forEach(b=>b.onclick=()=>{const l=loadList(STORE_PURCHASES),x=l[+b.dataset.recv];if(!x||x.status==='RECEIVED')return;
+  const ps=loadProducts(),p=ps.find(y=>y.barcode===x.barcode);if(!p)return alert('找不到该SKU，库存未改');
+  p.stock=Number(p.stock||0)+Number(x.qty);if(x.cost>0)p.costCNY=x.cost;saveProducts(ps);x.status='RECEIVED';x.receivedAt=new Date().toISOString();saveList(STORE_PURCHASES,l);audit('采购到货入库',x.id+' '+x.name+' ×'+x.qty);showToast('已入库，库存 +'+x.qty);renderPurchase();});
+}
+function renderAftersale(){
+ const orders=loadOrders(),list=loadList(STORE_AFTERSALES);
+ $('appMain').innerHTML=`<h1 class="page-h1">售后管理</h1>
+ <div class="panel"><div class="panel-head"><span class="panel-title">新建售后（绑定真实订单）</span></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;padding:16px">
+ <select class="select" id="asOrder">${orders.length?orders.map(o=>`<option value="${esc(o.id)}">${esc(o.id)} · ${esc(o.customer?.name||'')} · ${fmtRMB(o.totalCNY)}</option>`).join(''):'<option value="">暂无订单</option>'}</select>
+ <select class="select" id="asType"><option>退货退款</option><option>换货</option><option>仅退款</option><option>维修/补发</option></select>
+ <input class="input" id="asAmount" type="number" min="0" step="0.01" placeholder="退款金额¥" style="width:150px">
+ <input class="input" id="asNote" placeholder="原因备注">
+ <button type="button" class="btn black" id="asCreate">创建售后单</button></div></div>
+ <div class="panel"><div class="panel-head"><span class="panel-title">售后单（${list.length}）</span></div>
+ ${list.length?`<div class="table-wrap"><table><thead><tr><th>售后单/订单</th><th>类型</th><th>金额</th><th>备注</th><th>状态</th><th>操作</th></tr></thead><tbody>
+ ${list.map((x,i)=>`<tr><td><strong>${esc(x.id)}</strong><div>${esc(x.orderId)} · ${fmtTime(x.at)}</div></td><td>${esc(x.type)}</td><td>${fmtRMB(x.amount)}</td><td>${esc(x.note||'—')}</td><td>${esc(x.status)}</td><td>${x.status==='已完成'?'—':`<button type="button" class="btn sm" data-asnext="${i}">${x.status==='待处理'?'开始处理':'标记完成'}</button>`}</td></tr>`).join('')}
+ </tbody></table></div>`:'<p style="padding:16px">暂无售后单。</p>'}</div>`;
+ $('asCreate').onclick=()=>{const oid=$('asOrder').value;if(!oid)return alert('暂无订单，不能建售后');
+  const l=loadList(STORE_AFTERSALES);l.unshift({id:'AS'+Date.now(),at:new Date().toISOString(),orderId:oid,type:$('asType').value,amount:Math.max(0,Number($('asAmount').value)||0),note:$('asNote').value.trim(),status:'待处理'});saveList(STORE_AFTERSALES,l);audit('创建售后单',oid+' '+$('asType').value);showToast('售后单已创建');renderAftersale();};
+ document.querySelectorAll('[data-asnext]').forEach(b=>b.onclick=()=>{const l=loadList(STORE_AFTERSALES),x=l[+b.dataset.asnext];x.status=x.status==='待处理'?'处理中':'已完成';saveList(STORE_AFTERSALES,l);audit('售后状态',x.id+' → '+x.status);renderAftersale();});
+}
+function renderFinance(){
+ const orders=loadOrders(),prods=loadProducts(),pos=loadList(STORE_PURCHASES),ass=loadList(STORE_AFTERSALES),logs=loadList(STORE_AUDIT);
+ const paid=orders.filter(o=>['PAID','SHIPPED','COMPLETED'].includes(o.status));
+ const revenue=paid.reduce((a,o)=>a+Number(o.totalCNY||0),0);
+ const refunds=ass.filter(x=>x.status==='已完成').reduce((a,x)=>a+Number(x.amount||0),0);
+ const purchase=pos.filter(x=>x.status==='RECEIVED').reduce((a,x)=>a+Number(x.qty)*Number(x.cost),0);
+ const invValue=prods.reduce((a,p)=>a+Number(p.stock||0)*Number(p.priceCNY||0),0);
+ const costKnown=prods.filter(p=>Number(p.costCNY)>0).length;
+ $('appMain').innerHTML=`<h1 class="page-h1">财务与权限审计</h1>
+ <div class="kpi-grid">
+ <div class="kpi-card"><div class="kpi-label">已付款收入</div><div class="kpi-val">${fmtRMB(revenue)}</div></div>
+ <div class="kpi-card"><div class="kpi-label">已完成退款</div><div class="kpi-val">${fmtRMB(refunds)}</div></div>
+ <div class="kpi-card"><div class="kpi-label">已到货采购成本</div><div class="kpi-val">${fmtRMB(purchase)}</div></div>
+ <div class="kpi-card"><div class="kpi-label">库存售价总值</div><div class="kpi-val">${fmtRMB(invValue)}</div></div></div>
+ <div class="panel"><div class="panel-head"><span class="panel-title">口径说明</span><button type="button" class="btn sm" id="finExport">导出财务CSV</button></div>
+ <p style="padding:16px">收入只计已付款/已发货/已完成订单；退款只计已完成售后；采购只计已到货。商品成本已填 ${costKnown}/${prods.length} 个SKU，未填成本不估算毛利，避免假数。本地版无账号权限，正式权限与审计要上VPS后做登录+两步验证。</p></div>
+ <div class="panel"><div class="panel-head"><span class="panel-title">操作审计日志（${logs.length}）</span></div>
+ ${logs.length?`<div class="table-wrap"><table><thead><tr><th>时间</th><th>操作</th><th>详情</th></tr></thead><tbody>${logs.map(x=>`<tr><td>${fmtTime(x.at)}</td><td><strong>${esc(x.action)}</strong></td><td>${esc(x.detail)}</td></tr>`).join('')}</tbody></table></div>`:'<p style="padding:16px">暂无审计记录，采购/售后操作后自动记录。</p>'}</div>`;
+ $('finExport').onclick=()=>{const rows=[['项目','金额RMB'],['已付款收入',revenue],['已完成退款',refunds],['已到货采购成本',purchase],['库存售价总值',invValue]];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='aka-erp-finance.csv';a.click();showToast('财务CSV已导出');};
+}
+
 $('backupAll').onclick=()=>{
- const data={products:loadProducts(),orders:loadOrders(),exportedAt:new Date().toISOString()};
+ const data={products:loadProducts(),orders:loadOrders(),purchases:loadList(STORE_PURCHASES),aftersales:loadList(STORE_AFTERSALES),audit:loadList(STORE_AUDIT),exportedAt:new Date().toISOString()};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='aka-erp-backup.json';a.click();showToast('完整备份已下载');
 };
 $('restoreAll').onclick=()=>$('restoreFile').click();
 $('restoreFile').onchange=e=>{
  const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.orders))throw 0;saveProducts(d.products);saveOrders(d.orders);showToast('备份已恢复');switchTab(activeTab);}catch(_){alert('备份文件不对，恢复失败');}};
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.orders))throw 0;saveProducts(d.products);saveOrders(d.orders);if(Array.isArray(d.purchases))saveList(STORE_PURCHASES,d.purchases);if(Array.isArray(d.aftersales))saveList(STORE_AFTERSALES,d.aftersales);if(Array.isArray(d.audit))saveList(STORE_AUDIT,d.audit);showToast('备份已恢复');switchTab(activeTab);}catch(_){alert('备份文件不对，恢复失败');}};
  r.readAsText(f);
 };
 function switchTab(tab) {
@@ -1006,6 +1089,10 @@ function switchTab(tab) {
         else if (tab === 'customers') renderCustomers();
         else if (tab === 'shipping') renderShipping();
         else if (tab === 'inventory') renderInventory();
+        else if (tab === 'sku') renderSku();
+        else if (tab === 'purchase') renderPurchase();
+        else if (tab === 'aftersale') renderAftersale();
+        else if (tab === 'finance') renderFinance();
       }
 
       document.querySelectorAll('#navTabs .nav-pill').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
