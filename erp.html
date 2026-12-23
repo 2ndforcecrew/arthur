@@ -219,6 +219,9 @@
         <button type="button" class="nav-pill" data-tab="aftersale">8.售后管理</button>
         <button type="button" class="nav-pill" data-tab="customers">9.客户管理</button>
         <button type="button" class="nav-pill" data-tab="finance">10.财务与权限审计</button>
+        <button type="button" class="nav-pill" data-ext="images">11.图片上传</button>
+        <button type="button" class="nav-pill" data-ext="video">12.视频上传</button>
+        <button type="button" class="nav-pill" data-ext="payment">13.付款管理</button>
         <button type="button" class="nav-pill" data-tab="scanner">扫码枪工作台</button>
       </nav>
       <div style="display:flex;gap:8px"><button type="button" class="btn sm" id="backupAll">完整备份</button><button type="button" class="btn sm" id="restoreAll">恢复备份</button><input type="file" id="restoreFile" accept=".json" hidden></div>
@@ -1104,6 +1107,7 @@ function switchTab(tab) {
       }
 
       document.querySelectorAll('#navTabs .nav-pill').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
+      document.querySelectorAll('[data-ext]').forEach(b=>b.onclick=()=>{ if(window.parent!==window){window.parent.postMessage({type:'aka-admin-tab',tab:b.dataset.ext},'*');} else {showToast('请喺网站后台打开ERP使用呢个功能');} });
       switchTab('overview');
       /* 打开ERP自动同步网站商品：网站后台加的产品自动入ERP，库存/条码保留 */
       (async()=>{
