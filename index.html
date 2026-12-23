@@ -2730,7 +2730,7 @@
     }
   .admin-sidebar.show-desktop{display:flex!important;flex-direction:column}
 </style>
-</head>
+<script>(function(){var of=window.fetch;window.fetch=function(u,o){o=o||{};try{var s=typeof u==='string'?u:u.url;var tok=sessionStorage.getItem('akaAdminToken');if(tok&&s.indexOf('img.arthur.kz.ci')>-1){o.headers=Object.assign({},o.headers||{},{Authorization:'Bearer '+tok});}}catch(e){}return of(u,o);};})();</script></head>
 <body>
   <!-- STAGE -->
   <main class="stage" id="stage" data-cursor="Drag">
@@ -3395,7 +3395,7 @@
 
       async function saveLooksToStorageNow(explicit = false) {
         setSaveStatus('SAVING…', false);
-        let existingVideos=[]; try{const er=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'}); const ec=await er.json(); existingVideos=ec.videos||[];}catch(_){} const payload = { savedAt: Date.now(), looks: LOOKS, payment: PAYMENT_CFG, videos: existingVideos };
+        let existingVideos=[]; try{const er=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'}); const ec=await er.json(); existingVideos=ec.videos||[];}catch(_){} let existingMusic=''; try{const er2=await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'}); existingMusic=(await er2.json()).music||'';}catch(_){} const payload = { savedAt: Date.now(), looks: LOOKS, payment: PAYMENT_CFG, videos: existingVideos, music: existingMusic };
         try { localStorage.setItem(PAY_STORAGE_KEY, JSON.stringify(PAYMENT_CFG)); } catch (_) {}
         let cloudOk = false;
         try {
@@ -5751,7 +5751,7 @@
         e.preventDefault();
         const u = normalizeInput(adminUser.value).toUpperCase();
         const p = normalizeInput(adminPass.value);
-        if (u === 'ST' && p === '147258') {
+        fetch('https://img.arthur.kz.ci/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:u,pass:p})}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{sessionStorage.setItem('akaAdminToken',d.token);state.adminAuthed=true;openAdminPanel();showToast('Admin access granted');}).catch(()=>{adminLoginErr.textContent='Invalid account or password';adminLoginCard.classList.remove('shake');void adminLoginCard.offsetWidth;adminLoginCard.classList.add('shake');adminPass.value='';adminPass.focus();}); if(false){
           state.adminAuthed = true;
           openAdminPanel();
           showToast('Admin access granted');
