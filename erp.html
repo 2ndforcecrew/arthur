@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AKA.CRISTI — 本地版服装 ERP 后台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>:root{color-scheme:light}button,input,select,option{color:#0d0d0d}option{background:#fff}
+    :root {
+      --bg: #e4e4e4;
+      --surface: #ffffff;
+      --surface-2: #f5f5f4;
+      --ink: #0d0d0d;
+      --mute: #0d0d0d;
+      --line: rgba(13, 13, 13, 0.14);
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --radius: 10px;
+      --pill: 999px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: 16px; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(228, 228, 228, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1360px; margin: 0 auto;
+      padding: 16px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .brand-title {
+      font-size: 26px; font-weight: 700; letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .dot-red { width: 10px; height: 10px; border-radius: 50%; background: var(--red); display: inline-block; }
+    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-pill {
+      padding: 10px 18px; border-radius: var(--pill);
+      background: var(--surface); border: 1px solid var(--line);
+      font-size: 16px; font-weight: 600; color: var(--ink);
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    .nav-pill:hover { border-color: var(--ink); }
+    .nav-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .container { max-width: 1360px; margin: 0 auto; padding: 24px; }
+    .page-h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    /* Buttons & Inputs */
+    .btn {
+      min-height: 42px; padding: 0 18px; border-radius: var(--pill);
+      background: var(--surface); border: 1px solid var(--line);
+      font-size: 16px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      white-space: nowrap; transition: transform .08s, background .15s, border-color .15s;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn:active { transform: scale(0.98); }
+    .btn.black { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn.black:hover { background: #262626; }
+    .btn.red { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn.green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn.sm { min-height: 36px; padding: 0 14px; font-size: 16px; }
+
+    .input, .select, .textarea {
+      min-height: 42px; padding: 0 14px; border-radius: 10px;
+      border: 1px solid var(--line); background: #fff; font-size: 16px; outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--ink); }
+    .textarea { min-height: 84px; padding: 10px 14px; resize: vertical; }
+
+    /* Cards & Tables */
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 18px 20px;
+    }
+    .kpi-label { font-size: 16px; color: var(--mute); font-weight: 500; }
+    .kpi-val { font-size: 30px; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); overflow: hidden; margin-bottom: 22px;
+    }
+    .panel-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .panel-title { font-size: 20px; font-weight: 700; }
+    .toolbar {
+      padding: 14px 20px; border-bottom: 1px solid var(--line);
+      background: var(--surface-2); display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 16px; }
+    th, td { padding: 14px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { background: var(--surface-2); font-weight: 600; color: var(--mute); white-space: nowrap; }
+    tbody tr:hover { background: #fafafa; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 4px 12px;
+      border-radius: var(--pill); font-size: 16px; font-weight: 600; white-space: nowrap;
+    }
+    .badge.green { background: var(--green-bg); color: var(--green); }
+    .badge.red { background: var(--red-bg); color: var(--red); }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge.muted { background: var(--surface-2); color: var(--mute); }
+
+    /* Scanner Box */
+    .scan-hero {
+      background: var(--ink); color: #fff;
+      border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
+    }
+    .scan-modes { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .scan-mode-btn {
+      padding: 10px 20px; border-radius: var(--pill);
+      border: 1px solid rgba(255,255,255,0.28); color: #fff;
+      font-size: 16px; font-weight: 600;
+    }
+    .scan-mode-btn.active { background: var(--red); border-color: var(--red); }
+    .scan-input {
+      width: 100%; height: 58px; padding: 0 20px;
+      border-radius: var(--pill); border: 2px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.1); color: #fff;
+      font-size: 20px; font-weight: 600; outline: none;
+    }
+    .scan-input::placeholder { color: rgba(255,255,255,0.55); }
+    .scan-input:focus { border-color: #fff; background: rgba(255,255,255,0.16); }
+
+    .scan-counter {
+      font-size: 42px; font-weight: 700; color: #fff;
+      transition: transform .12s;
+    }
+    .scan-counter.bump { transform: scale(1.16); color: #fca5a5; }
+
+    /* Modal */
+    .modal {
+      position: fixed; inset: 0; z-index: 60; display: none;
+      align-items: center; justify-content: center; padding: 16px;
+      background: rgba(13, 13, 13, 0.52);
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: min(620px, 100%); max-height: 90vh; overflow-y: auto;
+      background: #fff; border-radius: var(--radius); border: 1px solid var(--line);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+    }
+    .modal-head {
+      padding: 18px 22px; border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 20px; font-weight: 700;
+    }
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-foot { padding: 16px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 16px; font-weight: 600; color: var(--mute); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; z-index: 90;
+      transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+      background: var(--ink); color: #fff; padding: 12px 22px; border-radius: var(--pill);
+      font-size: 16px; font-weight: 600; transition: opacity .2s, transform .2s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media print {
+      .topbar, .no-print { display: none !important; }
+      body { background: #fff; }
+      .panel { border: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-title"><span class="dot-red"></span> AKA.CRISTI · 本地 ERP</div>
+      <nav class="nav-pills" id="navTabs">
+        <button type="button" class="nav-pill active" data-tab="overview">总览</button>
+        <button type="button" class="nav-pill" data-tab="orders">订单管理</button>
+        <button type="button" class="nav-pill" data-tab="shipping">发货管理</button>
+        <button type="button" class="nav-pill" data-tab="products">商品管理</button>
+        <button type="button" class="nav-pill" data-tab="inventory">库存管理</button>
+        <button type="button" class="nav-pill" data-tab="scanner">扫码枪工作台</button>
+        <button type="button" class="nav-pill" data-tab="customers">客户</button>
+      </nav>
+      <div style="display:flex;gap:8px"><button type="button" class="btn sm" id="backupAll">完整备份</button><button type="button" class="btn sm" id="restoreAll">恢复备份</button><input type="file" id="restoreFile" accept=".json" hidden></div>
+    </div>
+  </header>
+
+  <main class="container" id="appMain"></main>
+
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="modalTitle">操作</span>
+        <button type="button" class="btn sm" id="modalCloseBtn">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORE_PRODUCTS = 'aka_local_erp_products_v1';
+      const STORE_ORDERS = 'aka_local_erp_orders_v1';
+      const STORE_SCAN_LOGS = 'aka_local_erp_scanlogs_v1';
+      const R2_BASE = 'https://img.arthur.kz.ci';
+      const USD_RATE = 0.138; // 1 RMB ≈ 0.138 USD
+      const RMB_PER_USD = 7.25;
+
+      const DEFAULT_PRODUCTS = [
+        { spu: 'AK-07-TRENCH', name: 'AK 07 Tech Trench', color: 'Carbon', size: 'M', priceCNY: 1240, stock: 0, safety: 5, active: true, sort: 1, barcode: 'AK07TRENCHCM', img: '', video: '' },
+        { spu: 'AK-07-BOOT', name: 'AK 07 Strap Boot', color: 'Black', size: 'L', priceCNY: 560, stock: 0, safety: 5, active: true, sort: 2, barcode: 'AK07BOOTBLKL', img: '', video: '' },
+        { spu: 'VR-03-PARKA', name: 'VR 03 Padded Parka', color: 'Slate', size: 'M', priceCNY: 980, stock: 0, safety: 5, active: true, sort: 3, barcode: 'VR03PARKASLM', img: '', video: '' }
+      ];
+
+      const CARRIERS = ['顺丰速运', '中通快递', '圆通速递', '韵达速递', '申通快递', '极兔速递', '京东物流', 'EMS', 'DHL', 'UPS'];
+
+      const $ = id => document.getElementById(id);
+      let activeTab = 'overview';
+      let scanMode = 'IN'; // IN | OUT | CHECK
+      let scanSession = []; // { barcode, skuName, count }
+      let stocktakeMap = {}; // barcode -> counted qty
+      let outOrderId = '';
+      let toastTimer = null;
+
+      function esc(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function fmtRMB(n) { return '¥' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+      function fmtUSD(rmb) { return '$' + (Number(rmb || 0) * USD_RATE).toFixed(2); }
+      function fmtTime(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso).slice(0, 16);
+        const p = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      }
+      function showToast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      /* Web Audio 扫码提示音（离线可用） */
+      let audioCtx = null;
+      function beep(ok = true) {
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const playTone = (freq, start, dur) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = ok ? 'sine' : 'triangle';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.18, audioCtx.currentTime + start);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + start + dur);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + start);
+            osc.stop(audioCtx.currentTime + start + dur);
+          };
+          if (ok) playTone(1180, 0, 0.09);
+          else { playTone(320, 0, 0.12); playTone(260, 0.14, 0.16); }
+        } catch (_) {}
+      }
+
+      function loadProducts() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORE_PRODUCTS) || 'null');
+          if (Array.isArray(raw) && raw.length) return raw;
+        } catch (_) {}
+        localStorage.setItem(STORE_PRODUCTS, JSON.stringify(DEFAULT_PRODUCTS));
+        return DEFAULT_PRODUCTS.slice();
+      }
+      function saveProducts(list) {
+        list.sort((a, b) => Number(a.sort || 999) - Number(b.sort || 999));
+        localStorage.setItem(STORE_PRODUCTS, JSON.stringify(list));
+      }
+
+      function loadOrders() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORE_ORDERS) || '[]');
+          return Array.isArray(raw) ? raw : [];
+        } catch (_) { return []; }
+      }
+      function saveOrders(list) {
+        list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        localStorage.setItem(STORE_ORDERS, JSON.stringify(list));
+      }
+
+      function genBarcode(spu, color, size) {
+        const c = (color || 'X').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'CLR';
+        const s = (size || 'M').toUpperCase();
+        const rnd = Math.floor(1000 + Math.random() * 8999);
+        return `AK${(spu || '').replace(/[^A-Z0-9]/gi, '').slice(0, 4).toUpperCase()}${c}${s}${rnd}`;
+      }
+
+      function openModal(title, bodyHtml, footHtml) {
+        $('modalTitle').textContent = title;
+        $('modalBody').innerHTML = bodyHtml;
+        $('modalFoot').innerHTML = footHtml;
+        $('modal').classList.add('open');
+      }
+      function closeModal() { $('modal').classList.remove('open'); }
+      $('modalCloseBtn').onclick = closeModal;
+
+      function statusBadge(st) {
+        if (st === 'PAID' || st === 'COMPLETED') return `<span class="badge green">${st === 'PAID' ? '已付款' : '已完成'}</span>`;
+        if (st === 'SHIPPED') return `<span class="badge red">已发货</span>`;
+        if (st === 'CANCELLED') return `<span class="badge muted">已取消</span>`;
+        return `<span class="badge amber">待付款</span>`;
+      }
+
+      /* ==================== 1. 总览 ==================== */
+      function renderOverview() {
+        const orders = loadOrders();
+        const prods = loadProducts();
+        const awaiting = orders.filter(o => o.status === 'AWAITING_PAYMENT' || o.status === 'PAID_SUBMITTED').length;
+        const toShip = orders.filter(o => o.status === 'PAID').length;
+        const received = orders.filter(o => ['PAID', 'SHIPPED', 'COMPLETED'].includes(o.status)).reduce((s, o) => s + Number(o.totalCNY || 0), 0);
+        const lowStock = prods.filter(p => Number(p.stock || 0) <= Number(p.safety || 5));
+
+        $('appMain').innerHTML = `
+          <h1 class="page-h1">
+            <span>经营总览</span>
+            <button type="button" class="btn black" id="ovGoScan">打开扫码枪工作台 →</button>
+          </h1>
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">订单总数</div><div class="kpi-val">${orders.length}</div></div>
+            <div class="kpi-card"><div class="kpi-label">待付款</div><div class="kpi-val" style="color:var(--amber);">${awaiting}</div></div>
+            <div class="kpi-card"><div class="kpi-label">待发货</div><div class="kpi-val" style="color:var(--green);">${toShip}</div></div>
+            <div class="kpi-card"><div class="kpi-label">已收款总额</div><div class="kpi-val">${fmtRMB(received)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">低库存预警</div><div class="kpi-val" style="color:var(--red);">${lowStock.length}</div></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><span class="panel-title">低库存 SKU 预警 (≤ 安全库存)</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>条码</th><th>商品</th><th>颜色 / 尺码</th><th>当前库存</th><th>操作</th></tr></thead>
+                <tbody>
+                  ${lowStock.length ? lowStock.map(p => `
+                    <tr>
+                      <td>${esc(p.barcode)}</td>
+                      <td>${esc(p.name)}</td>
+                      <td>${esc(p.color)} / ${esc(p.size)}</td>
+                      <td><span class="badge red">${p.stock} 件</span></td>
+                      <td><button type="button" class="btn sm black" data-go-scan="IN">去扫码进货</button></td>
+                    </tr>
+                  `).join('') : '<tr><td colspan="5" style="color:var(--green);">全部商品库存充足</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        $('ovGoScan').onclick = () => switchTab('scanner');
+        document.querySelectorAll('[data-go-scan]').forEach(b => b.onclick = () => { scanMode = 'IN'; switchTab('scanner'); });
+      }
+
+      /* ==================== 2. 订单管理 ==================== */
+      let ordFilter = { q: '', status: '', from: '', to: '' };
+      function renderOrders() {
+        const orders = loadOrders();
+        const rows = orders.filter(o => {
+          if (ordFilter.status && o.status !== ordFilter.status) return false;
+          const day = (o.createdAt || '').slice(0, 10);
+          if (ordFilter.from && day && day < ordFilter.from) return false;
+          if (ordFilter.to && day && day > ordFilter.to) return false;
+          if (ordFilter.q) {
+            const hay = [o.id, o.customer?.name, o.customer?.phone, o.trackingNo, ...(o.items || []).map(i => i.name)].join(' ').toLowerCase();
+            if (!hay.includes(ordFilter.q.toLowerCase())) return false;
+          }
+          return true;
+        });
+
+        $('appMain').innerHTML = `
+          <h1 class="page-h1">
+            <span>订单管理 (${rows.length})</span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="syncWebOrdersBtn">同步网站订单</button>
+              <button type="button" class="btn" id="exportCsvBtn">导出 CSV</button>
+              <button type="button" class="btn black" id="newOrderBtn">+ 手动加单</button>
+            </div>
+          </h1>
+          <div class="panel">
+            <div class="toolbar">
+              <input class="input" id="ordQ" value="${esc(ordFilter.q)}" placeholder="搜索订单号 / 客户 / 电话 / 单号" style="min-width:260px;" />
+              <select class="select" id="ordSt">
+                <option value="">全部状态</option>
+                <option value="AWAITING_PAYMENT" ${ordFilter.status === 'AWAITING_PAYMENT' ? 'selected' : ''}>待付款</option>
+                <option value="PAID" ${ordFilter.status === 'PAID' ? 'selected' : ''}>已付款</option>
+                <option value="SHIPPED" ${ordFilter.status === 'SHIPPED' ? 'selected' : ''}>已发货</option>
+                <option value="COMPLETED" ${ordFilter.status === 'COMPLETED' ? 'selected' : ''}>已完成</option>
+                <option value="CANCELLED" ${ordFilter.status === 'CANCELLED' ? 'selected' : ''}>已取消</option>
+              </select>
+              <input class="input" id="ordFrom" type="date" value="${esc(ordFilter.from)}" />
+              <span>至</span>
+              <input class="input" id="ordTo" type="date" value="${esc(ordFilter.to)}" />
+              <button type="button" class="btn sm black" id="ordSearchBtn">筛选</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>订单号 / 时间</th><th>状态</th><th>客户 / 地址</th><th>商品明细</th><th>金额 / 运费</th><th>物流与操作</th></tr></thead>
+                <tbody>
+                  ${rows.length ? rows.map(o => {
+                    const isPaid = ['PAID', 'SHIPPED', 'COMPLETED'].includes(o.status);
+                    const isShipped = ['SHIPPED', 'COMPLETED'].includes(o.status);
+                    return `
+                      <tr>
+                        <td>
+                          <strong>${esc(o.id)}</strong>
+                          <div style="color:var(--mute);">${fmtTime(o.createdAt)}</div>
+                        </td>
+                        <td>${statusBadge(o.status)}</td>
+                        <td>
+                          <div><strong>${esc(o.customer?.name)}</strong> · ${esc(o.customer?.phone)}</div>
+                          <div style="color:var(--mute);max-width:240px;">${esc(o.customer?.addr)}</div>
+                        </td>
+                        <td>${(o.items || []).map(i => `${esc(i.name)} (${esc(i.color || '')}/${esc(i.size)}) ×${i.qty}`).join('<br/>')}</td>
+                        <td>
+                          <strong>${fmtRMB(o.totalCNY)}</strong>
+                          <div style="color:var(--mute);">运费 ${fmtRMB(o.shippingCNY || 0)} · ${esc(o.method || 'wechat')}</div>
+                        </td>
+                        <td>
+                          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <button type="button" class="btn sm ${isPaid ? 'green' : ''}" data-st="${esc(o.id)}:PAID">${isPaid ? '已付款' : '未付款'}</button>
+                            <select class="select" style="min-height:36px;" id="car-${esc(o.id)}">
+                              ${CARRIERS.map(c => `<option value="${c}" ${o.carrier === c ? 'selected' : ''}>${c}</option>`).join('')}
+                            </select>
+                            <input class="input" style="min-height:36px;width:150px;" id="trk-${esc(o.id)}" value="${esc(o.trackingNo || '')}" placeholder="快递单号" />
+                            <button type="button" class="btn sm ${isShipped ? 'red' : ''}" data-ship="${esc(o.id)}">${isShipped ? '已发货' : '未发货'}</button>
+                            <button type="button" class="btn sm" data-st="${esc(o.id)}:COMPLETED">完成</button>
+                            <button type="button" class="btn sm" data-st="${esc(o.id)}:CANCELLED">取消</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('') : '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--mute);">暂无订单，可点击「同步网站订单」或「+ 手动加单」</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        $('ordSearchBtn').onclick = () => {
+          ordFilter.q = $('ordQ').value.trim();
+          ordFilter.status = $('ordSt').value;
+          ordFilter.from = $('ordFrom').value;
+          ordFilter.to = $('ordTo').value;
+          renderOrders();
+        };
+
+        document.querySelectorAll('[data-st]').forEach(b => {
+          b.onclick = () => {
+            const [id, st] = b.dataset.st.split(':');
+            const list = loadOrders();
+            const o = list.find(x => x.id === id);
+            if (!o) return;
+            o.status = st;
+            o.logs = o.logs || [];
+            o.logs.push({ at: new Date().toISOString(), status: st, note: `状态更新为 ${st}` });
+            saveOrders(list);
+            showToast(`订单 ${id} 已更新`);
+            renderOrders();
+          };
+        });
+
+        document.querySelectorAll('[data-ship]').forEach(b => {
+          b.onclick = () => {
+            const id = b.dataset.ship;
+            const trk = $(`trk-${id}`).value.trim();
+            const car = $(`car-${id}`).value;
+            if (!trk) return alert('请先填写快递单号');
+            const list = loadOrders();
+            const o = list.find(x => x.id === id);
+            if (!o) return;
+            o.status = 'SHIPPED';
+            o.carrier = car;
+            o.trackingNo = trk;
+            o.logs = o.logs || [];
+            o.logs.push({ at: new Date().toISOString(), status: 'SHIPPED', note: `发货：${car} ${trk}` });
+            saveOrders(list);
+            showToast(`订单 ${id} 已发货`);
+            renderOrders();
+          };
+        });
+
+        $('syncWebOrdersBtn').onclick = async () => {
+          try {
+            const r = await fetch(`${R2_BASE}/orders/index.json?t=${Date.now()}`, { cache: 'no-store' });
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            const webOrders = await r.json();
+            const cur = loadOrders();
+            const map = new Map(cur.map(o => [o.id, o]));
+            let added = 0;
+            for (const wo of (Array.isArray(webOrders) ? webOrders : [])) {
+              if (!wo || !wo.id || map.has(wo.id)) continue;
+              map.set(wo.id, {
+                id: wo.id,
+                status: wo.status === 'PAID_SUBMITTED' ? 'AWAITING_PAYMENT' : (wo.status || 'AWAITING_PAYMENT'),
+                totalCNY: Number(wo.totalCNY || wo.totalUSD || 0),
+                shippingCNY: Number(wo.shippingCNY || 0),
+                method: wo.method || 'wechat',
+                customer: wo.customer || {},
+                items: (wo.items || []).map(i => ({ name: i.name, color: i.colour || i.color || '', size: i.size || 'M', qty: i.qty || 1 })),
+                carrier: wo.shipping?.carrier || '顺丰速运',
+                trackingNo: wo.shipping?.trackingNo || '',
+                createdAt: wo.createdAt || new Date().toISOString(),
+                logs: [{ at: wo.createdAt || new Date().toISOString(), status: wo.status || 'AWAITING_PAYMENT', note: '从网站 R2 同步' }]
+              });
+              added++;
+            }
+            saveOrders(Array.from(map.values()));
+            showToast(`同步完成，新增 ${added} 笔网站订单`);
+            renderOrders();
+          } catch (err) { alert('同步网站订单失败：' + err.message); }
+        };
+
+        $('exportCsvBtn').onclick = () => {
+          if (!rows.length) return showToast('暂无可导出订单');
+          const hdr = ['订单号', '状态', '金额(RMB)', '运费(RMB)', '付款方式', '客户', '电话', '地址', '商品', '快递公司', '单号', '下单时间'];
+          const body = rows.map(o => [
+            o.id, o.status, o.totalCNY, o.shippingCNY || 0, o.method,
+            o.customer?.name, o.customer?.phone, o.customer?.addr,
+            (o.items || []).map(i => `${i.name}[${i.color}/${i.size}]x${i.qty}`).join('|'),
+            o.carrier || '', o.trackingNo || '', o.createdAt
+          ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+          const blob = new Blob(['\uFEFF' + [hdr.join(','), ...body].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `aka-orders-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+        };
+
+        $('newOrderBtn').onclick = () => {
+          const prods = loadProducts();
+          openModal('手动加单', `
+            <div class="grid-2">
+              <div class="field"><label>客户姓名 *</label><input class="input" id="moName" /></div>
+              <div class="field"><label>联系电话 *</label><input class="input" id="moPhone" /></div>
+            </div>
+            <div class="field"><label>收货地址 *</label><input class="input" id="moAddr" /></div>
+            <div class="field"><label>选择商品 SKU</label><select class="select" id="moSku">${prods.map((p, i) => `<option value="${i}">${esc(p.name)} (${esc(p.color)}/${esc(p.size)}) · ${fmtRMB(p.priceCNY)} · 余${p.stock}</option>`).join('')}</select></div>
+            <div class="grid-2">
+              <div class="field"><label>数量</label><input class="input" id="moQty" type="number" min="1" value="1" /></div>
+              <div class="field"><label>运费 (RMB)</label><input class="input" id="moShip" type="number" min="0" value="0" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>付款方式</label><select class="select" id="moPay"><option value="wechat">微信</option><option value="alipay">支付宝</option><option value="card">银行卡</option></select></div>
+              <div class="field"><label>状态</label><select class="select" id="moSt"><option value="PAID">已付款</option><option value="AWAITING_PAYMENT">待付款</option></select></div>
+            </div>
+          `, `<button type="button" class="btn" id="mc">取消</button><button type="button" class="btn black" id="ms">保存订单</button>`);
+          $('mc').onclick = closeModal;
+          $('ms').onclick = () => {
+            const p = prods[Number($('moSku').value)];
+            const qty = Math.max(1, Number($('moQty').value || 1));
+            const ship = Math.max(0, Number($('moShip').value || 0));
+            const name = $('moName').value.trim(), phone = $('moPhone').value.trim(), addr = $('moAddr').value.trim();
+            if (!name || !phone || !addr) return alert('请填写客户姓名、电话和地址');
+            const list = loadOrders();
+            const id = 'AK' + Date.now().toString().slice(-8);
+            list.unshift({
+              id, status: $('moSt').value,
+              totalCNY: p.priceCNY * qty + ship, shippingCNY: ship,
+              method: $('moPay').value,
+              customer: { name, phone, addr },
+              items: [{ barcode: p.barcode, name: p.name, color: p.color, size: p.size, qty }],
+              carrier: '顺丰速运', trackingNo: '',
+              createdAt: new Date().toISOString(),
+              logs: [{ at: new Date().toISOString(), status: $('moSt').value, note: '本地手工加单' }]
+            });
+            saveOrders(list);
+            closeModal(); showToast(`订单 ${id} 已添加`); renderOrders();
+          };
+        };
+      }
+
+      /* ==================== 3. 商品管理 ==================== */
+      function renderProducts() {
+        const prods = loadProducts();
+        $('appMain').innerHTML = `
+          <h1 class="page-h1">
+            <span>商品与 SKU 条码 (${prods.length})</span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="syncWebProdsBtn">同步网站商品</button>
+              <button type="button" class="btn" onclick="window.print()">打印条码标签</button>
+              <button type="button" class="btn black" id="newProdBtn">+ 新增商品 SKU</button>
+            </div>
+          </h1>
+          <div class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>排序</th><th>商品 / 图片</th><th>颜色 / 尺码</th><th>SKU 条码</th><th>RMB (约合 USD)</th><th>库存</th><th>状态</th><th class="no-print">操作</th></tr></thead>
+                <tbody>
+                  ${prods.map((p, idx) => `
+                    <tr>
+                      <td>${p.sort || idx + 1}</td>
+                      <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                          ${p.img ? `<img src="${esc(p.img)}" style="width:46px;height:58px;object-fit:cover;border-radius:6px;" />` : ''}
+                          <div><strong>${esc(p.name)}</strong><div style="color:var(--mute);">${esc(p.spu || '')}</div></div>
+                        </div>
+                      </td>
+                      <td>${esc(p.color)} / ${esc(p.size)}</td>
+                      <td><strong>${esc(p.barcode)}</strong></td>
+                      <td><strong>${fmtRMB(p.priceCNY)}</strong><div style="color:var(--mute);">${fmtUSD(p.priceCNY)}</div></td>
+                      <td><span class="badge ${p.stock <= (p.safety || 5) ? 'red' : 'green'}">${p.stock}</span></td>
+                      <td><span class="badge ${p.active !== false ? 'green' : 'muted'}">${p.active !== false ? '上架中' : '已下架'}</span></td>
+                      <td class="no-print">
+                        <button type="button" class="btn sm" data-edit-prod="${idx}">编辑</button>
+                        <button type="button" class="btn sm" data-tog-prod="${idx}">${p.active !== false ? '下架' : '上架'}</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        document.querySelectorAll('[data-tog-prod]').forEach(b => {
+          b.onclick = () => {
+            const list = loadProducts();
+            const i = Number(b.dataset.togProd);
+            list[i].active = list[i].active === false;
+            saveProducts(list); renderProducts();
+          };
+        });
+
+        const openProdModal = (editIdx = -1, prefillBarcode = '', onDone = null) => {
+          const list = loadProducts();
+          const cur = editIdx >= 0 ? list[editIdx] : { spu: '', name: '', color: 'Black', size: 'M', priceCNY: 480, stock: 10, safety: 5, active: true, sort: list.length + 1, barcode: prefillBarcode || genBarcode('AK', 'BLK', 'M'), img: '', video: '' };
+          openModal(editIdx >= 0 ? '编辑商品 SKU' : '新增商品 SKU（支持 RMB / USD 换算）', `
+            <div class="grid-2">
+              <div class="field"><label>商品名称 *</label><input class="input" id="epName" value="${esc(cur.name)}" /></div>
+              <div class="field"><label>款号 SPU</label><input class="input" id="epSpu" value="${esc(cur.spu)}" placeholder="AK-08" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>颜色 *</label><input class="input" id="epColor" value="${esc(cur.color)}" /></div>
+              <div class="field"><label>尺码 *</label><select class="select" id="epSize">${['S', 'M', 'L', 'XL'].map(s => `<option value="${s}" ${cur.size === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>售价 (RMB ¥) *</label><input class="input" id="epRmb" type="number" value="${cur.priceCNY}" /></div>
+              <div class="field"><label>美元参考 (USD $ 自动换算)</label><input class="input" id="epUsd" type="number" step="0.01" value="${(cur.priceCNY * USD_RATE).toFixed(2)}" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>SKU 条码（留空自动生成）</label><input class="input" id="epBarcode" value="${esc(cur.barcode)}" /></div>
+              <div class="field"><label>库存 / 排序</label><div style="display:flex;gap:8px;"><input class="input" id="epStock" type="number" value="${cur.stock}" style="width:50%;" /><input class="input" id="epSort" type="number" value="${cur.sort || 1}" style="width:50%;" /></div></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>图片 URL</label><input class="input" id="epImg" value="${esc(cur.img || '')}" /></div>
+              <div class="field"><label>视频 URL</label><input class="input" id="epVid" value="${esc(cur.video || '')}" /></div>
+            </div>
+          `, `<button type="button" class="btn" id="mc">取消</button><button type="button" class="btn black" id="ms">保存商品</button>`);
+
+          $('epRmb').oninput = () => { $('epUsd').value = (Number($('epRmb').value || 0) * USD_RATE).toFixed(2); };
+          $('epUsd').oninput = () => { $('epRmb').value = Math.round(Number($('epUsd').value || 0) * RMB_PER_USD); };
+          $('mc').onclick = closeModal;
+          $('ms').onclick = () => {
+            const name = $('epName').value.trim();
+            if (!name) return alert('请填写商品名称');
+            const obj = {
+              spu: $('epSpu').value.trim(),
+              name,
+              color: $('epColor').value.trim() || 'Black',
+              size: $('epSize').value,
+              priceCNY: Math.round(Number($('epRmb').value || 0)),
+              stock: Math.max(0, parseInt($('epStock').value || 0, 10)),
+              safety: 5,
+              active: true,
+              sort: parseInt($('epSort').value || 1, 10),
+              barcode: $('epBarcode').value.trim() || genBarcode($('epSpu').value, $('epColor').value, $('epSize').value),
+              img: $('epImg').value.trim(),
+              video: $('epVid').value.trim()
+            };
+            if (editIdx >= 0) list[editIdx] = obj;
+            else list.push(obj);
+            saveProducts(list);
+            closeModal();
+            showToast('商品已保存');
+            if (onDone) onDone(obj);
+            else renderProducts();
+          };
+        };
+
+        window.__openQuickCreateProd = (barcode, cb) => openProdModal(-1, barcode, cb);
+        $('newProdBtn').onclick = () => openProdModal(-1);
+        document.querySelectorAll('[data-edit-prod]').forEach(b => b.onclick = () => openProdModal(Number(b.dataset.editProd)));
+
+        $('syncWebProdsBtn').onclick = async () => {
+          try {
+            const r = await fetch(`${R2_BASE}/config.json?t=${Date.now()}`, { cache: 'no-store' });
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            const cfg = await r.json();
+            const list = loadProducts();
+            const existing = new Set(list.map(p => `${p.name}|${p.color}|${p.size}`));
+            let added = 0;
+            for (const look of (cfg.looks || [])) {
+              for (const it of (look.items || [])) {
+                const key = `${it.name}|${it.colour || 'Black'}|M`;
+                if (existing.has(key)) continue;
+                list.push({
+                  spu: it.code || it.id || 'AK',
+                  name: it.name,
+                  color: it.colour || 'Black',
+                  size: 'M',
+                  priceCNY: Number(it.price || 0),
+                  stock: 0,
+                  safety: 5,
+                  active: true,
+                  sort: list.length + 1,
+                  barcode: genBarcode(it.code || it.id, it.colour || 'BLK', 'M'),
+                  img: look.img || '',
+                  video: look.video || ''
+                });
+                added++;
+              }
+            }
+            saveProducts(list);
+            showToast(`同步完成，新增 ${added} 个网站商品`);
+            renderProducts();
+          } catch (err) { alert('同步网站商品失败：' + err.message); }
+        };
+      }
+
+      /* ==================== 4. 扫码枪工作台 ==================== */
+      function renderScanner() {
+        const orders = loadOrders().filter(o => ['PAID', 'AWAITING_PAYMENT'].includes(o.status));
+        const prods = loadProducts();
+        const totalScanned = scanSession.reduce((s, x) => s + x.count, 0);
+
+        let tableHtml = '';
+        if (scanMode === 'CHECK') {
+          tableHtml = `
+            <table>
+              <thead><tr><th>条码</th><th>商品规格</th><th>系统库存</th><th>实盘扫码</th><th>差异</th></tr></thead>
+              <tbody>
+                ${prods.map(p => {
+                  const counted = stocktakeMap[p.barcode] || 0;
+                  const diff = counted - p.stock;
+                  return `<tr>
+                    <td><strong>${esc(p.barcode)}</strong></td>
+                    <td>${esc(p.name)} (${esc(p.color)}/${esc(p.size)})</td>
+                    <td>${p.stock}</td>
+                    <td><strong>${counted}</strong></td>
+                    <td>${diff === 0 ? '<span class="badge green">一致 (0)</span>' : `<span class="badge red">差异 ${diff > 0 ? '+' + diff : diff}</span>`}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>`;
+        } else {
+          tableHtml = `
+            <table>
+              <thead><tr><th>条码</th><th>商品规格</th><th>本次扫码数量</th><th>当前最新库存</th></tr></thead>
+              <tbody>
+                ${scanSession.length ? scanSession.map(s => {
+                  const p = prods.find(x => x.barcode === s.barcode);
+                  return `<tr><td><strong>${esc(s.barcode)}</strong></td><td>${esc(s.skuName)}</td><td><strong>${s.count}</strong></td><td>${p ? p.stock : '—'}</td></tr>`;
+                }).join('') : '<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--mute);">请用扫码枪扫描商品条码（或输入条码后按回车）</td></tr>'}
+              </tbody>
+            </table>`;
+        }
+
+        $('appMain').innerHTML = `
+          <h1 class="page-h1">
+            <span>扫码枪工作台（进货 / 出货 / 盘点）</span>
+            <div style="display:flex;gap:10px;">
+              ${scanMode === 'CHECK' ? '<button type="button" class="btn red" id="applyStocktakeBtn">确认以实盘数覆盖系统库存</button>' : ''}
+              <button type="button" class="btn" id="clearScanBtn">清空本次计数</button>
+            </div>
+          </h1>
+          <div class="scan-hero">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+              <div>
+                <div class="scan-modes">
+                  <button type="button" class="scan-mode-btn ${scanMode === 'IN' ? 'active' : ''}" data-sm="IN">进货模式 (+1)</button>
+                  <button type="button" class="scan-mode-btn ${scanMode === 'OUT' ? 'active' : ''}" data-sm="OUT">出货模式 (-1)</button>
+                  <button type="button" class="scan-mode-btn ${scanMode === 'CHECK' ? 'active' : ''}" data-sm="CHECK">盘点对数模式</button>
+                </div>
+                ${scanMode === 'OUT' ? `
+                  <div style="margin-bottom:12px;">
+                    <select class="select" id="outOrderSel" style="color:#111;max-width:420px;">
+                      <option value="">不绑定订单（仅扣减库存）</option>
+                      ${orders.map(o => `<option value="${esc(o.id)}" ${outOrderId === o.id ? 'selected' : ''}>绑定订单 #${esc(o.id)} · ${esc(o.customer?.name || '')}</option>`).join('')}
+                    </select>
+                  </div>` : ''}
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:16px;opacity:.75;">本次已扫总件数</div>
+                <div class="scan-counter" id="scanCounter">${totalScanned}</div>
+              </div>
+            </div>
+            <input class="scan-input" id="scanInput" placeholder="光标已自动就绪 — 请直接用扫码枪扫描 SKU 条码（支持回车）" autofocus />
+          </div>
+          <div class="panel"><div class="table-wrap">${tableHtml}</div></div>
+        `;
+
+        const inp = $('scanInput');
+        setTimeout(() => inp && inp.focus(), 50);
+
+        document.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => { scanMode = b.dataset.sm; renderScanner(); });
+        if ($('outOrderSel')) $('outOrderSel').onchange = () => { outOrderId = $('outOrderSel').value; inp.focus(); };
+        $('clearScanBtn').onclick = () => { scanSession = []; stocktakeMap = {}; renderScanner(); };
+
+        if ($('applyStocktakeBtn')) {
+          $('applyStocktakeBtn').onclick = () => {
+            if (!confirm('确认将全部 SKU 的系统库存更新为本次实盘扫码数？')) return;
+            const list = loadProducts();
+            list.forEach(p => { if (stocktakeMap[p.barcode] !== undefined) p.stock = stocktakeMap[p.barcode]; });
+            saveProducts(list);
+            showToast('盘点库存已更新');
+            renderScanner();
+          };
+        }
+
+        const handleScan = code => {
+          const barcode = String(code || '').trim();
+          if (!barcode) return;
+          const list = loadProducts();
+          const p = list.find(x => x.barcode === barcode);
+          if (!p) {
+            beep(false);
+            if (!window.__openQuickCreateProd) {
+              // 确保快速建品回调可用
+              renderProducts();
+            }
+            // 使用内置快速建品弹窗
+            openModal('未登记条码 — 即刻建商品', `
+              <div style="background:var(--amber-bg);color:var(--amber);padding:10px 14px;border-radius:8px;">检测到未登记条码：<strong>${esc(barcode)}</strong>，填写后立即入库</div>
+              <div class="grid-2">
+                <div class="field"><label>商品名称 *</label><input class="input" id="qsName" /></div>
+                <div class="field"><label>售价 (RMB ¥) *</label><input class="input" id="qsPrice" type="number" value="480" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>颜色</label><input class="input" id="qsColor" value="Black" /></div>
+                <div class="field"><label>尺码</label><select class="select" id="qsSize"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select></div>
+              </div>
+            `, `<button type="button" class="btn" id="qsc">取消</button><button type="button" class="btn black" id="qss">建品并计入扫码</button>`);
+            $('qsc').onclick = () => { closeModal(); inp.focus(); };
+            $('qss').onclick = () => {
+              const name = $('qsName').value.trim();
+              if (!name) return alert('请填写商品名称');
+              const np = {
+                spu: 'NEW', name, color: $('qsColor').value.trim() || 'Black', size: $('qsSize').value,
+                priceCNY: Math.round(Number($('qsPrice').value || 0)),
+                stock: scanMode === 'IN' ? 1 : 0, safety: 5, active: true, sort: list.length + 1, barcode, img: '', video: ''
+              };
+              list.push(np); saveProducts(list);
+              if (scanMode === 'CHECK') stocktakeMap[barcode] = 1;
+              else scanSession.unshift({ barcode, skuName: `${np.name} (${np.color}/${np.size})`, count: 1 });
+              closeModal(); beep(true); showToast(`已新建 ${name} 并计入`); renderScanner();
+            };
+            return;
+          }
+
+          if (scanMode === 'IN') {
+            p.stock = Number(p.stock || 0) + 1;
+            saveProducts(list);
+          } else if (scanMode === 'OUT') {
+            if (Number(p.stock || 0) <= 0) { beep(false); alert(`${p.name} 库存已为 0，无法出货`); inp.focus(); return; }
+            p.stock = Number(p.stock) - 1;
+            saveProducts(list);
+            if (outOrderId) {
+              const oList = loadOrders();
+              const ord = oList.find(o => o.id === outOrderId);
+              if (ord) {
+                ord.logs = ord.logs || [];
+                ord.logs.push({ at: new Date().toISOString(), status: ord.status, note: `扫码出货 ${p.barcode}` });
+                saveOrders(oList);
+              }
+            }
+          } else if (scanMode === 'CHECK') {
+            stocktakeMap[barcode] = (stocktakeMap[barcode] || 0) + 1;
+          }
+
+          if (scanMode !== 'CHECK') {
+            const ex = scanSession.find(s => s.barcode === barcode);
+            if (ex) ex.count += 1;
+            else scanSession.unshift({ barcode, skuName: `${p.name} (${p.color}/${p.size})`, count: 1 });
+          }
+
+          beep(true);
+          renderScanner();
+          const cnt = $('scanCounter');
+          if (cnt) { cnt.classList.add('bump'); setTimeout(() => cnt.classList.remove('bump'), 160); }
+        };
+
+        inp.onkeydown = e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const val = inp.value;
+            inp.value = '';
+            handleScan(val);
+          }
+        };
+      }
+
+      /* ==================== 5. 客户 ==================== */
+      function renderCustomers() {
+        const orders = loadOrders();
+        const map = new Map();
+        for (const o of orders) {
+          const phone = o.customer?.phone || o.customer?.name || '匿名';
+          if (!map.has(phone)) map.set(phone, { name: o.customer?.name || '—', phone: o.customer?.phone || '—', addr: o.customer?.addr || '—', count: 0, spent: 0, items: new Set(), lastAt: o.createdAt });
+          const c = map.get(phone);
+          c.count += 1;
+          if (['PAID', 'SHIPPED', 'COMPLETED'].includes(o.status)) c.spent += Number(o.totalCNY || 0);
+          (o.items || []).forEach(i => c.items.add(i.name));
+        }
+        const customers = Array.from(map.values()).sort((a, b) => b.spent - a.spent);
+        $('appMain').innerHTML = `
+          <h1 class="page-h1">客户档案（由订单自动整理 · ${customers.length} 位）</h1>
+          <div class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>客户姓名</th><th>电话</th><th>购买次数</th><th>已付款消费</th><th>买过的商品</th><th>最近下单</th></tr></thead>
+                <tbody>
+                  ${customers.length ? customers.map(c => `
+                    <tr>
+                      <td><strong>${esc(c.name)}</strong></td>
+                      <td>${esc(c.phone)}</td>
+                      <td>${c.count} 单</td>
+                      <td><strong>${fmtRMB(c.spent)}</strong></td>
+                      <td>${esc(Array.from(c.items).join('、'))}</td>
+                      <td>${fmtTime(c.lastAt)}</td>
+                    </tr>
+                  `).join('') : '<tr><td colspan="6" style="text-align:center;padding:36px;color:var(--mute);">暂无客户记录（同步或新增订单后自动生成）</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      function renderShipping(){
+ const orders=loadOrders();
+ const pend=orders.filter(o=>o.status==='PAID');
+ const done=orders.filter(o=>['SHIPPED','COMPLETED'].includes(o.status));
+ const row=(o,act)=>`<tr><td><strong>${esc(o.id)}</strong></td><td><strong>${esc(o.customer?.name)}</strong> · ${esc(o.customer?.phone)}<div>${o.customer?.addr?esc(o.customer.addr):'<span style="color:#e10600;font-weight:700">未填收货地址</span>'}</div></td><td>${(o.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join('<br>')}</td><td>${fmtRMB(o.totalCNY)}</td><td>${act?`<select class="select" id="scar-${esc(o.id)}">${CARRIERS.map(c=>`<option ${o.carrier===c?'selected':''}>${c}</option>`).join('')}</select> <input class="input" id="strk-${esc(o.id)}" value="${esc(o.trackingNo||'')}" placeholder="快递单号"> <button type="button" class="btn sm red" data-sship="${esc(o.id)}">确认发货</button>`:esc(o.carrier||'—')+' '+esc(o.trackingNo||'')}</td></tr>`;
+ $('appMain').innerHTML=`<div class="panel"><div class="panel-head"><span class="panel-title">待发货 (${pend.length})</span></div>${pend.length?`<table><thead><tr><th>订单号</th><th>客户/地址</th><th>商品</th><th>金额</th><th>快递</th></tr></thead><tbody>${pend.map(o=>row(o,true)).join('')}</tbody></table>`:'<p>暂无待发货订单，订单变已付款后自动出现。</p>'}</div>
+ <div class="panel"><div class="panel-head"><span class="panel-title">已发货 (${done.length})</span></div>${done.length?`<table><thead><tr><th>订单号</th><th>客户/地址</th><th>商品</th><th>金额</th><th>快递</th></tr></thead><tbody>${done.map(o=>row(o,false)).join('')}</tbody></table>`:'<p>暂无已发货订单。</p>'}</div>`;
+ document.querySelectorAll('[data-sship]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.sship,trk=$('strk-'+id).value.trim();if(!trk)return alert('请先填写快递单号');
+  const list=loadOrders(),o=list.find(x=>x.id===id);if(!o)return;
+  o.status='SHIPPED';o.carrier=$('scar-'+id).value;o.trackingNo=trk;o.logs=o.logs||[];o.logs.push({at:new Date().toISOString(),status:'SHIPPED',note:'发货：'+o.carrier+' '+trk});
+  saveOrders(list);showToast('订单 '+id+' 已发货');renderShipping();
+ });
+}
+function renderInventory(){
+ const prods=loadProducts();
+ const total=prods.reduce((a,p)=>a+Number(p.stock||0),0);
+ const value=prods.reduce((a,p)=>a+Number(p.stock||0)*Number(p.priceCNY||0),0);
+ const low=prods.filter(p=>Number(p.stock||0)<=Number(p.safety||0)).length;
+ $('appMain').innerHTML=`<div class="kpi-grid"><div class="kpi-card"><div class="kpi-label">库存总件数</div><div class="kpi-val">${total}</div></div><div class="kpi-card"><div class="kpi-label">库存总值</div><div class="kpi-val">${fmtRMB(value)}</div></div><div class="kpi-card"><div class="kpi-label">低库存</div><div class="kpi-val">${low}</div></div><div class="kpi-card"><div class="kpi-label">商品SKU</div><div class="kpi-val">${prods.length}</div></div></div>
+ <div class="panel"><div class="panel-head"><span class="panel-title">库存管理</span><button type="button" class="btn sm" data-goto-scan>去扫码进货</button></div>
+ <table><thead><tr><th>条码</th><th>商品</th><th>颜色/尺码</th><th>价格</th><th>库存</th><th>调整</th></tr></thead><tbody>
+ ${prods.map((p,i)=>`<tr><td>${esc(p.barcode)}</td><td><strong>${esc(p.name)}</strong></td><td>${esc(p.color)}/${esc(p.size)}</td><td>${fmtRMB(p.priceCNY)}<div>${fmtUSD(p.priceCNY)}</div></td><td><strong>${p.stock}</strong>${Number(p.stock)<=Number(p.safety||0)?' <span style="color:#e10600;font-weight:700">低库存</span>':''}</td><td><button type="button" class="btn sm" data-inv="${i}:-1">-1</button> <button type="button" class="btn sm" data-inv="${i}:1">+1</button></td></tr>`).join('')}
+ </tbody></table></div>`;
+ document.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{const [i,d]=b.dataset.inv.split(':');const list=loadProducts();list[+i].stock=Math.max(0,Number(list[+i].stock||0)+Number(d));saveProducts(list);renderInventory();});
+ const g=document.querySelector('[data-goto-scan]');if(g)g.onclick=()=>switchTab('scanner');
+}
+$('backupAll').onclick=()=>{
+ const data={products:loadProducts(),orders:loadOrders(),exportedAt:new Date().toISOString()};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='aka-erp-backup.json';a.click();showToast('完整备份已下载');
+};
+$('restoreAll').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.orders))throw 0;saveProducts(d.products);saveOrders(d.orders);showToast('备份已恢复');switchTab(activeTab);}catch(_){alert('备份文件不对，恢复失败');}};
+ r.readAsText(f);
+};
+function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('#navTabs .nav-pill').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        if (tab === 'overview') renderOverview();
+        else if (tab === 'orders') renderOrders();
+        else if (tab === 'products') renderProducts();
+        else if (tab === 'scanner') renderScanner();
+        else if (tab === 'customers') renderCustomers();
+        else if (tab === 'shipping') renderShipping();
+        else if (tab === 'inventory') renderInventory();
+      }
+
+      document.querySelectorAll('#navTabs .nav-pill').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
+      switchTab('overview');
+    })();
+  </script>
+</body>
+</html>
