@@ -6166,8 +6166,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  document.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.onclick=()=>showTab(btn.dataset.adminTab));
  showTab('erp');
+ const _at=new URLSearchParams(location.search).get('admin');
+ if(['images','video','payment'].includes(_at)){showTab(_at);setTimeout(()=>{const b=document.getElementById('adminBtn');if(b)b.click();},600);}
  window.addEventListener('message',e=>{if(e.data&&e.data.type==='aka-admin-tab')showTab(e.data.tab);});
- const back=document.createElement('button');back.textContent='← 返回 ERP';back.className='admin-btn';back.style.cssText='position:sticky;top:0;z-index:5;margin:8px;font-size:16px';back.onclick=()=>showTab('erp');listPane.prepend(back);
+
 });
 </script><script>
 document.addEventListener('DOMContentLoaded',()=>{
