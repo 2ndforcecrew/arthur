@@ -6174,9 +6174,11 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(preview) preview.style.display=showPreview?'':'none';
    const body=document.querySelector('.admin-body');
    if(body) body.style.gridTemplateColumns=showPreview?'minmax(0,1.1fr) minmax(320px,.9fr)':'minmax(0,1fr)';
+   const _bk=document.getElementById('adminBackErp'); if(_bk)_bk.style.display=(tab==='erp'?'none':'');
  }
  document.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.onclick=()=>showTab(btn.dataset.adminTab));
  showTab('erp'); const _eb=document.getElementById('adminErpBtn'); if(_eb)_eb.onclick=()=>showTab('erp');
+ const _back=document.createElement('button');_back.id='adminBackErp';_back.textContent='← 返回 ERP';_back.className='admin-btn';_back.style.cssText='margin:8px;font-size:16px;display:none';_back.onclick=()=>showTab('erp');listPane.prepend(_back);
  const _at=new URLSearchParams(location.search).get('admin');
  if(['images','video','payment'].includes(_at)){showTab(_at);const _l=document.getElementById('loader');if(_l)_l.style.display='none';setTimeout(()=>{const b=document.getElementById('adminBtn');if(b)b.click();},100);}
  window.addEventListener('message',e=>{if(e.data&&e.data.type==='aka-admin-tab')showTab(e.data.tab);});
