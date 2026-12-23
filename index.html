@@ -6221,5 +6221,22 @@ document.addEventListener('DOMContentLoaded',()=>{
  var obs=new MutationObserver(function(){ if(lang!=='zh')return; clearTimeout(window.__langT); window.__langT=setTimeout(function(){obs.disconnect();apply();obs.observe(document.body,{childList:true,subtree:true});},400); }); obs.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<script>
+(function(){
+ var audio=document.createElement('audio');audio.id='bgMusic';audio.loop=true;audio.preload='auto';audio.style.display='none';document.body.appendChild(audio);
+ var started=false,musicUrl='';
+ fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(c=>{musicUrl=c.music||'';if(musicUrl)audio.src=musicUrl;}).catch(()=>{});
+ function videoPlaying(){return Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&!v.ended&&v.offsetParent!==null&&v.getBoundingClientRect().width>50);}
+ function sync(){if(!started||!musicUrl)return;if(videoPlaying()){if(!audio.paused)audio.pause();}else if(audio.paused){audio.play().catch(()=>{});}}
+ document.addEventListener('pointerdown',function(){started=true;sync();},{once:false});
+ setInterval(sync,600);
+ var box=document.getElementById('adminVideoBox');
+ if(box){var d=document.createElement('div');d.innerHTML='<div style="margin-top:16px;font-size:16px;font-weight:700">背景音乐 / Background Music</div><div style="font-size:16px;margin:6px 0">隐藏播放、自动循环；去到有视频的产品页自动停止，离开自动恢复。浏览器规定第一次点击页面后先出声。</div><button type="button" class="admin-btn primary" id="uploadMusicBtn" style="width:100%;font-size:16px">Upload Music (MP3)</button><input type="file" id="musicFile" accept="audio/*" hidden><div id="musicStatus" style="font-size:16px;margin-top:8px"></div>';box.appendChild(d);
+  var btn=d.querySelector('#uploadMusicBtn'),file=d.querySelector('#musicFile'),st=d.querySelector('#musicStatus');
+  btn.onclick=()=>file.click();
+  file.onchange=async()=>{var f=file.files[0];if(!f)return;st.textContent='上传中…';try{var key='music/'+Date.now()+'-'+f.name.replace(/[^a-zA-Z0-9._-]/g,'_');var r=await fetch('https://img.arthur.kz.ci/'+key,{method:'PUT',body:f});if(!r.ok)throw new Error(r.status);var cfg=await (await fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'})).json();cfg.music='https://img.arthur.kz.ci/'+key;cfg.savedAt=Date.now();var r2=await fetch('https://img.arthur.kz.ci/config.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)});if(!r2.ok)throw new Error(r2.status);musicUrl=cfg.music;audio.src=musicUrl;st.textContent='音乐已保存，刷新首页点击一次就循环播放。';}catch(e){st.textContent='上传失败：'+e.message;}};
+ }
+})();
+</script>
 </body>
 </html>
