@@ -2728,7 +2728,8 @@
         scroll-snap-align: center;
       }
     }
-  </style>
+  .admin-sidebar.show-desktop{display:flex!important;flex-direction:column}
+</style>
 </head>
 <body>
   <!-- STAGE -->
@@ -6166,7 +6167,10 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(preview) preview.style.display=showPreview?'':'none';
    const body=document.querySelector('.admin-body');
    if(body) body.style.gridTemplateColumns=showPreview?'minmax(0,1.1fr) minmax(320px,.9fr)':'minmax(0,1fr)';
-   const _bk=document.getElementById('adminBackErp'); if(_bk)_bk.style.display=(tab==='erp'?'none':'');
+   const _bk=document.getElementById('adminBackErp'); const _desktop=window.innerWidth>=1200;
+   if(_bk)_bk.style.display=(tab==='erp'||_desktop?'none':'');
+   const _sb=document.querySelector('.admin-sidebar'); if(_sb)_sb.classList.toggle('show-desktop',_desktop&&tab!=='erp');
+   if(body&&_desktop&&tab!=='erp')body.style.gridTemplateColumns=showPreview?'200px minmax(0,1.1fr) minmax(320px,.9fr)':'200px minmax(0,1fr)';
  }
  document.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.onclick=()=>showTab(btn.dataset.adminTab));
  showTab('erp'); const _eb=document.getElementById('adminErpBtn'); if(_eb)_eb.onclick=()=>showTab('erp');
