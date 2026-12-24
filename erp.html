@@ -1121,6 +1121,44 @@ $('restoreFile').onchange=e=>{
  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.orders))throw 0;saveProducts(d.products);saveOrders(d.orders);if(Array.isArray(d.purchases))saveList(STORE_PURCHASES,d.purchases);if(Array.isArray(d.aftersales))saveList(STORE_AFTERSALES,d.aftersales);if(Array.isArray(d.audit))saveList(STORE_AUDIT,d.audit);showToast('备份已恢复');switchTab(activeTab);}catch(_){alert('备份文件不对，恢复失败');}};
  r.readAsText(f);
 };
+
+      async function renderVisitors() {
+        $('appMain').innerHTML = '<div class="panel"><div class="panel-head"><span class="panel-title">访客统计 Visitors</span></div><div style="padding:20px;font-size:16px">加载中…</div></div>';
+        try {
+          const r = await fetch('https://visitors.akast.cn/stats?site=akast.cn-fashion&t=' + Date.now(), { cache: 'no-store' });
+          const d = await r.json();
+          const cities = (d.points || []).map(x => esc(x.city || '') + ' ' + esc(x.country || '') + ' · ' + x.n + '次').join('<br>') || '暂无';
+          $('appMain').innerHTML = `
+          <div class="dash-top"><div><div class="dash-welcome">访客统计</div><div class="dash-sub">时装网站 akast.cn · 记录 IP、地方、运营商，只保留90天</div></div>
+          <button type="button" class="btn black" id="visIpBtn">查看 IP 明细</button></div>
+          <div class="kpi-grid">
+            <div class="kpi-card"><div><div class="kpi-label">总访客</div><div class="kpi-val">${d.visitors||0}</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-label">总访问</div><div class="kpi-val">${d.visits||0}</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-label">今日访客</div><div class="kpi-val">${d.todayVisitors||0}</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-label">今日访问</div><div class="kpi-val">${d.todayVisits||0}</div></div></div>
+            <div class="kpi-card"><div><div class="kpi-label">覆盖国家</div><div class="kpi-val">${d.countries||0}</div></div></div>
+          </div>
+          <div class="panel"><div class="panel-head"><span class="panel-title">来访城市</span></div>
+          <div style="padding:16px 20px;font-size:16px;line-height:2">${cities}</div></div>
+          <div class="panel" id="visIpPanel" style="display:none"><div class="panel-head"><span class="panel-title">IP 明细（最近300条）</span></div><div id="visIpBody" style="padding:16px 20px;font-size:16px">加载中…</div></div>`;
+          $('visIpBtn').onclick = async () => {
+            let key = localStorage.getItem('akaVisitorKey') || '';
+            if (!key) { key = prompt('输入访客后台钥匙（仓库网页访客后台私人链接入面嗰串）') || ''; if (!key) return; localStorage.setItem('akaVisitorKey', key); }
+            $('visIpPanel').style.display = '';
+            try {
+              const rr = await fetch('https://visitors.akast.cn/admin/visits?site=akast.cn-fashion', { headers: { 'X-Admin-Key': key }, cache: 'no-store' });
+              if (rr.status === 401) { localStorage.removeItem('akaVisitorKey'); $('visIpBody').textContent = '钥匙不对，已清除，再点一次重新输入。'; return; }
+              const dd = await rr.json(); const rows = dd.visits || dd.rows || [];
+              $('visIpBody').innerHTML = rows.length ? '<div class="table-wrap"><table><thead><tr><th>时间</th><th>IP</th><th>地方</th><th>运营商</th></tr></thead><tbody>' +
+                rows.map(v => `<tr><td>${new Date(v.ts).toLocaleString('zh-CN')}</td><td>${esc(v.ip||'')}</td><td>${esc(v.city||'')} ${esc(v.region||'')} ${esc(v.country||'')}</td><td>${esc(v.isp||'')}</td></tr>`).join('') +
+                '</tbody></table></div>' : '暂无 IP 记录';
+            } catch (e) { $('visIpBody').textContent = '加载失败：' + e.message; }
+          };
+        } catch (e) {
+          $('appMain').innerHTML = '<div class="panel"><div style="padding:20px;font-size:16px">访客统计加载失败：' + esc(e.message) + '</div></div>';
+        }
+      }
+
 function switchTab(tab) {
         activeTab = tab;
         document.querySelectorAll('#navTabs .nav-pill').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
