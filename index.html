@@ -6201,7 +6201,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    var map={}; pairs.forEach(function(pr){ if(lang==='zh') map[pr[0]]=pr[1]; else map[pr[1]]=pr[0]; });
    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.parentElement&&!['SCRIPT','STYLE'].includes(n.parentElement.tagName)&&n.parentElement.id!=='langToggle'?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
    var nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
-   nodes.forEach(function(n){ var t=n.nodeValue,trim=t.trim(); if(map[trim]){n.nodeValue=t.replace(trim,map[trim]);return;} if(trim==='Check ('){n.nodeValue=t.replace('Check','结账');return;} if(trim==='结账 ('){n.nodeValue=t.replace('结账','Check');return;} Object.keys(map).sort(function(a,b){return b.length-a.length}).forEach(function(k){ if(k.length>3&&t.includes(k)) t=t.split(k).join(map[k]); }); n.nodeValue=t; });
+   nodes.forEach(function(n){ var t=n.nodeValue,trim=t.trim(); if(map[trim]){n.nodeValue=t.replace(trim,map[trim]);return;} if(lang==='zh'&&trim==='Check ('){n.nodeValue=t.replace('Check','结账');return;} if(lang==='en'&&trim==='结账 ('){n.nodeValue=t.replace('结账','Check');return;} Object.keys(map).sort(function(a,b){return b.length-a.length}).forEach(function(k){ if(k.length>3&&t.includes(k)) t=t.split(k).join(map[k]); }); n.nodeValue=t; });
  }
  btn.onclick=function(){ lang=lang==='en'?'zh':'en'; localStorage.setItem('akaLang',lang); apply(); };
  if(lang==='zh') apply(); else btn.textContent='中文';
