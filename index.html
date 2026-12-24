@@ -5752,22 +5752,11 @@
         e.preventDefault();
         const u = normalizeInput(adminUser.value).toUpperCase();
         const p = normalizeInput(adminPass.value);
-        fetch('https://img.arthur.kz.ci/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:u,pass:p,remember:!!(document.getElementById('adminRemember')||{}).checked,totp:(document.getElementById('adminTotp')||{}).value||''})}).then(async r=>{const d=await r.json().catch(()=>({}));if(d.needTotpEnroll||d.needTotp){document.getElementById('adminTotpField').style.display='';adminLoginErr.textContent=d.needTotpEnroll?'首次绑定两步验证：用Authenticator扫私密文件二维码，输入6位验证码再点登录':'请输入Authenticator 6位验证码再点登录';document.getElementById('adminTotp').focus();return;}if(!r.ok)throw 0;sessionStorage.setItem('akaAdminToken',d.token);try{if((document.getElementById('adminRemember')||{}).checked)localStorage.setItem('akaAdminToken',d.token);else localStorage.removeItem('akaAdminToken');}catch(_){}state.adminAuthed=true;openAdminPanel();showToast('Admin access granted');}).catch(()=>{adminLoginErr.textContent='Invalid account, password or code';adminLoginCard.classList.remove('shake');void adminLoginCard.offsetWidth;adminLoginCard.classList.add('shake');adminPass.value='';adminPass.focus();}); if(false){
-          state.adminAuthed = true;
-          openAdminPanel();
-          showToast('Admin access granted');
-        } else {
-          adminLoginErr.textContent = 'Invalid account or password';
-          adminLoginCard.classList.remove('shake');
-          void adminLoginCard.offsetWidth;
-          adminLoginCard.classList.add('shake');
-          adminPass.value = '';
-          adminPass.focus();
-        }
+        fetch('https://img.arthur.kz.ci/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:u,pass:p,remember:!!(document.getElementById('adminRemember')||{}).checked,totp:(document.getElementById('adminTotp')||{}).value||''})}).then(async r=>{const d=await r.json().catch(()=>({}));if(d.needTotpEnroll||d.needTotp){document.getElementById('adminTotpField').style.display='';adminLoginErr.textContent=d.needTotpEnroll?'首次绑定两步验证：用Authenticator扫私密文件二维码，输入6位验证码再点登录':'请输入Authenticator 6位验证码再点登录';document.getElementById('adminTotp').focus();return;}if(!r.ok)throw 0;sessionStorage.setItem('akaAdminToken',d.token);try{if((document.getElementById('adminRemember')||{}).checked)localStorage.setItem('akaAdminToken',d.token);else localStorage.removeItem('akaAdminToken');}catch(_){}state.adminAuthed=true;openAdminPanel();showToast('Admin access granted');}).catch(()=>{adminLoginErr.textContent='Invalid account, password or code';adminLoginCard.classList.remove('shake');void adminLoginCard.offsetWidth;adminLoginCard.classList.add('shake');adminPass.value='';adminPass.focus();});
       });
 
       $('adminLockBtn').addEventListener('click', () => {
-        state.adminAuthed = false;
+        state.adminAuthed = false;try{localStorage.removeItem('akaAdminToken');sessionStorage.removeItem('akaAdminToken');}catch(_){}
         closeAllPanels();
         showToast('Admin locked');
       });
@@ -6210,7 +6199,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    var map={}; pairs.forEach(function(pr){ if(lang==='zh') map[pr[0]]=pr[1]; else map[pr[1]]=pr[0]; });
    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.parentElement&&!['SCRIPT','STYLE'].includes(n.parentElement.tagName)&&n.parentElement.id!=='langToggle'?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
    var nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
-   nodes.forEach(function(n){ var t=n.nodeValue; Object.keys(map).forEach(function(k){ if(t.includes(k)) t=t.split(k).join(map[k]); }); n.nodeValue=t; });
+   nodes.forEach(function(n){ var t=n.nodeValue,trim=t.trim(); if(map[trim]){n.nodeValue=t.replace(trim,map[trim]);return;} Object.keys(map).sort(function(a,b){return b.length-a.length}).forEach(function(k){ if(k.length>3&&t.includes(k)) t=t.split(k).join(map[k]); }); n.nodeValue=t; });
  }
  btn.onclick=function(){ lang=lang==='en'?'zh':'en'; localStorage.setItem('akaLang',lang); apply(); };
  if(lang==='zh') apply(); else btn.textContent='中文';
