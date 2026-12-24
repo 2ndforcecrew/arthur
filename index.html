@@ -4380,7 +4380,9 @@
 
       currBtn.addEventListener('click', e => {
         e.stopPropagation();
-        currWrap.classList.toggle('open');
+        const next = state.curr === 'RMB' ? 'USD' : 'RMB';
+        const opt = currMenu.querySelector('[data-curr="' + next + '"]');
+        if (opt) opt.click();
       });
 
       document.addEventListener('click', () => currWrap.classList.remove('open'));
