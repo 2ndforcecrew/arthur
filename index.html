@@ -4529,7 +4529,7 @@
         bagDrawer.classList.remove('open');
         searchOverlay.classList.remove('open');
         indexOverlay.classList.remove('open');
-        adminOverlay.classList.remove('open');
+        adminOverlay.classList.remove('open');try{var u=new URL(location.href);u.searchParams.delete('admin');history.replaceState(null,'',u);}catch(_){}
         adminLoginModal.classList.remove('open');
       }
 
@@ -5673,7 +5673,7 @@
         if (target !== state.idx) go(target, target > state.idx ? 1 : -1);
       });
 
-      function openAdminPanel() {
+      function openAdminPanel() {try{var u=new URL(location.href);if(!u.searchParams.get('admin'))u.searchParams.set('admin','erp');history.replaceState(null,'',u);}catch(_){}
         closeAllPanels();
         state.adminPreviewIdx = state.idx;
         renderAdminList();
@@ -6146,7 +6146,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(orders) orders.remove(); ['adminPayBox','adminVideoBox'].forEach(id=>{const el=document.getElementById(id); if(el&&listPane)listPane.appendChild(el);}); const erpBox=document.getElementById('adminErpBox'); const sections={erp:erpBox,images:document.getElementById('adminList'),video:document.getElementById('adminVideoBox'),payment:document.getElementById('adminPayBox')};
  const addForm=document.getElementById('adminAddForm');
  const groups={erp:[erpBox],images:[addForm,sections.images],video:[sections.video],payment:[sections.payment]};
- function showTab(tab){try{var u=new URL(location.href);u.searchParams.set('admin',tab);history.replaceState(null,'',u);}catch(_){}
+ function showTab(tab){try{var ov=document.getElementById('adminOverlay');if(ov&&ov.classList.contains('open')){var u=new URL(location.href);u.searchParams.set('admin',tab);history.replaceState(null,'',u);}}catch(_){}
    document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
    Object.entries(groups).forEach(([k,els])=>els.forEach(el=>{if(el) el.style.display=(k===tab?'':'none');}));
    const preview=document.querySelector('.admin-preview-pane');
