@@ -564,17 +564,18 @@ body{background:#f3f4f6}
 
         $('syncWebOrdersBtn').onclick = async () => {
           try {
-            const r = await fetch(`${R2_BASE}/orders/index.json?t=${Date.now()}`, { cache: 'no-store' });
+            const r = await fetch(`${R2_BASE}/orders?t=${Date.now()}`, { cache: 'no-store' });
             if (!r.ok) throw new Error(`HTTP ${r.status}`);
             const webOrders = await r.json();
             const cur = loadOrders();
             const map = new Map(cur.map(o => [o.id, o]));
             let added = 0;
             for (const wo of (Array.isArray(webOrders) ? webOrders : [])) {
-              if (!wo || !wo.id || map.has(wo.id)) continue;
+              if (!wo || !wo.id) continue;
+              if (map.has(wo.id)) { const ex=map.get(wo.id); const st=wo.status==='PAID_SUBMITTED'?'PAID':wo.status; if(st&&ex.status!==st&&ex.status!=='SHIPPED'){ex.status=st;added++;} if(wo.customer)ex.customer=wo.customer; continue; }
               map.set(wo.id, {
                 id: wo.id,
-                status: wo.status === 'PAID_SUBMITTED' ? 'AWAITING_PAYMENT' : (wo.status || 'AWAITING_PAYMENT'),
+                status: wo.status === 'PAID_SUBMITTED' ? 'PAID' : (wo.status || 'AWAITING_PAYMENT'),
                 totalCNY: Number(wo.totalCNY || wo.totalUSD || 0),
                 shippingCNY: Number(wo.shippingCNY || 0),
                 method: wo.method || 'wechat',
@@ -1140,6 +1141,17 @@ function switchTab(tab) {
       document.querySelectorAll('#navTabs .nav-pill').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
       document.querySelectorAll('[data-ext]').forEach(b=>b.onclick=()=>{if(window.parent!==window&&/akast\.cn/.test(document.referrer))window.parent.postMessage({type:'aka-admin-tab',tab:b.dataset.ext},'*');else location.href='https://akast.cn/?admin='+b.dataset.ext;});
       switchTab('overview');
+      /* 打开后台自动同步云端订单（朋友落单付款后后台直接显示，唔使手动同步） */
+      setTimeout(async()=>{ try{ if(!sessionStorage.getItem('akaAdminToken'))return;
+        const r=await fetch(`${R2_BASE}/orders?t=${Date.now()}`,{cache:'no-store'}); if(!r.ok)return;
+        const webOrders=await r.json(); if(!Array.isArray(webOrders)||!webOrders.length)return;
+        const cur=loadOrders(); const map=new Map(cur.map(o=>[o.id,o])); let changed=0;
+        for(const wo of webOrders){ if(!wo||!wo.id)continue; const st=wo.status==='PAID_SUBMITTED'?'PAID':(wo.status||'AWAITING_PAYMENT');
+          if(map.has(wo.id)){const ex=map.get(wo.id); if(ex.status!==st&&ex.status!=='SHIPPED'){ex.status=st;changed++;} if(wo.customer)ex.customer=wo.customer; continue;}
+          map.set(wo.id,{id:wo.id,status:st,totalCNY:Number(wo.totalCNY||0),shippingCNY:Number(wo.shippingCNY||0),method:wo.method||'wechat',customer:wo.customer||{},items:(wo.items||[]).map(i=>({name:i.name,color:i.colour||i.color||'',size:i.size||'M',qty:i.qty||1})),carrier:wo.carrier||'顺丰速运',trackingNo:wo.trackingNo||'',createdAt:wo.createdAt||new Date().toISOString(),logs:[{at:wo.createdAt||new Date().toISOString(),status:st,note:'云端订单自动同步'}]}); changed++; }
+        if(changed){saveOrders(Array.from(map.values())); showToast('云端订单已同步：'+webOrders.length+' 笔'); switchTab(activeTab);}
+      }catch(e){} },800);
+
       /* 打开ERP自动同步网站商品：网站后台加的产品自动入ERP，库存/条码保留 */
       (async()=>{
         try{
