@@ -236,6 +236,7 @@ body{background:#f3f4f6}
         <button type="button" class="nav-pill" data-ext="images">11.图片上传</button>
         <button type="button" class="nav-pill" data-ext="video">12.视频上传</button>
         <button type="button" class="nav-pill" data-ext="payment">13.付款管理</button>
+        <button type="button" class="nav-pill" data-tab="visitors">14.访客统计</button>
         <button type="button" class="nav-pill" data-tab="scanner">扫码枪工作台</button>
       </nav>
       <div style="margin-top:18px;border-top:1px solid #ccc;padding-top:14px">
@@ -1133,6 +1134,7 @@ function switchTab(tab) {
         else if (tab === 'purchase') renderPurchase();
         else if (tab === 'aftersale') renderAftersale();
         else if (tab === 'finance') renderFinance();
+        else if (tab === 'visitors') renderVisitors();
       }
 
       document.querySelectorAll('#navTabs .nav-pill').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });

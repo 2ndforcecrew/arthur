@@ -6328,5 +6328,6 @@ document.addEventListener('dragstart',function(e){if(e.target.tagName==='IMG'||e
  document.getElementById('trackModal').addEventListener('click',function(e){if(e.target.id==='trackModal')close()});
 })();
 </script>
+<script>(function(){try{if(/admin/.test(location.search))return;var vid=localStorage.getItem('akaVid');if(!vid){vid=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('akaVid',vid);}fetch('https://visitors.akast.cn/hit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vid:vid,site:'akast.cn-fashion'}),keepalive:true}).catch(function(){});}catch(e){}})();</script>
 </body>
 </html>
