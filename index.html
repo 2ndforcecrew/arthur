@@ -6146,7 +6146,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(orders) orders.remove(); ['adminPayBox','adminVideoBox'].forEach(id=>{const el=document.getElementById(id); if(el&&listPane)listPane.appendChild(el);}); const erpBox=document.getElementById('adminErpBox'); const sections={erp:erpBox,images:document.getElementById('adminList'),video:document.getElementById('adminVideoBox'),payment:document.getElementById('adminPayBox')};
  const addForm=document.getElementById('adminAddForm');
  const groups={erp:[erpBox],images:[addForm,sections.images],video:[sections.video],payment:[sections.payment]};
- function showTab(tab){
+ function showTab(tab){try{var u=new URL(location.href);u.searchParams.set('admin',tab);history.replaceState(null,'',u);}catch(_){}
    document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
    Object.entries(groups).forEach(([k,els])=>els.forEach(el=>{if(el) el.style.display=(k===tab?'':'none');}));
    const preview=document.querySelector('.admin-preview-pane');
@@ -6163,7 +6163,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  showTab('erp'); const _eb=document.getElementById('adminErpBtn'); if(_eb)_eb.onclick=()=>showTab('erp');
  const _back=document.createElement('button');_back.id='adminBackErp';_back.textContent='← 返回 ERP';_back.className='admin-btn';_back.style.cssText='margin:8px;font-size:16px;display:none';_back.onclick=()=>showTab('erp');listPane.prepend(_back);
  const _at=new URLSearchParams(location.search).get('admin');
- if(['images','video','payment'].includes(_at)){showTab(_at);const _l=document.getElementById('loader');if(_l)_l.style.display='none';setTimeout(()=>{const b=document.getElementById('adminBtn');if(b)b.click();},100);}
+ if(['erp','images','video','payment'].includes(_at)){showTab(_at);const _l=document.getElementById('loader');if(_l)_l.style.display='none';setTimeout(()=>{const b=document.getElementById('adminBtn');if(b)b.click();},100);}
  window.addEventListener('message',e=>{if(e.data&&e.data.type==='aka-admin-tab')showTab(e.data.tab);});
 
 });
@@ -6214,7 +6214,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  var started=false,musicUrl='';
  fetch('https://img.arthur.kz.ci/config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(c=>{musicUrl=c.music||'';if(musicUrl)audio.src=musicUrl;}).catch(()=>{});
  function videoPlaying(){return Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&!v.ended&&v.offsetParent!==null&&v.getBoundingClientRect().width>50);}
- function sync(){if(!started||!musicUrl)return;if(videoPlaying()){if(!audio.paused)audio.pause();}else if(audio.paused){audio.play().catch(()=>{});}}
+ function sync(){if(!started||!musicUrl)return;var adm=document.getElementById('adminOverlay');if((adm&&adm.classList.contains('open'))||new URLSearchParams(location.search).get('admin')){if(!audio.paused)audio.pause();return;}if(videoPlaying()){if(!audio.paused)audio.pause();}else if(audio.paused){audio.play().catch(()=>{});}}
  document.addEventListener('pointerdown',function(){started=true;sync();},{once:false});
  setInterval(sync,600);
  var box=document.getElementById('adminVideoBox');
