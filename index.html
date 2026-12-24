@@ -5765,8 +5765,11 @@
 
 try{var _rt=localStorage.getItem('akaAdminToken');if(_rt&&Date.now()<+_rt.split('.')[0]){sessionStorage.setItem('akaAdminToken',_rt);state.adminAuthed=true;}else if(_rt)localStorage.removeItem('akaAdminToken');}catch(_){}
       $('adminBtn').addEventListener('click', () => {
-        if (state.adminAuthed) openAdminPanel();
-        else openAdminLogin();
+        if (new URLSearchParams(location.search).get('admin')) {
+          if (state.adminAuthed) openAdminPanel(); else openAdminLogin();
+        } else {
+          window.open('/admin.html', '_blank');
+        }
       });
       /* ==================== FULLSCREEN MODE ==================== */
       function toggleFullscreen() {
