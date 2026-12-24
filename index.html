@@ -2773,7 +2773,7 @@
           <button class="curr-opt" data-curr="USD"><span>USD</span><span>$</span></button>
         </div>
       </div>
-      <button class="u-link" id="trackBtn" type="button">Track Order</button><button class="u-link" id="langToggle" type="button">中文</button><button class="u-link nav-admin" id="adminBtn" data-cursor="Admin">Admin</button>
+      <button class="u-link" id="trackBtn" type="button">Track Order</button><button class="u-link nav-admin" id="adminBtn" data-cursor="Admin">Admin</button>
       
       <button class="u-link bag-btn" id="bagBtn" data-cursor="">
         Check (<span class="bag-count-mask"><span class="bag-count" id="bagCount">0</span></span>)
@@ -6332,5 +6332,5 @@ document.addEventListener('dragstart',function(e){if(e.target.tagName==='IMG'||e
 </script>
 <script>(function(){try{if(/admin/.test(location.search))return;var vid=localStorage.getItem('akaVid');if(!vid){vid=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('akaVid',vid);}fetch('https://visitors.akast.cn/hit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vid:vid,site:'akast.cn-fashion'}),keepalive:true}).catch(function(){});}catch(e){}})();</script>
 <style>#trackModal,#trackModal *{cursor:auto!important}#trackModal input{cursor:text!important}#trackModal button{cursor:pointer!important}</style>
-</body>
+<button id="langToggle" type="button" style="position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:9998;background:#0A0A0A;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:16px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)">中文</button></body>
 </html>
