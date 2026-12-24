@@ -6192,7 +6192,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </script><script>document.addEventListener('pointerdown',()=>document.querySelectorAll('video').forEach(v=>{v.muted=false;v.volume=1;v.play().catch(()=>{})}),{once:true});</script>
 <button id="langToggle" type="button" style="position:fixed;right:14px;top:72%;transform:translateY(-50%);z-index:9998;background:#0A0A0A;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:16px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)">中文</button><script>
 (function(){
- var pairs=[['Fullscreen','全屏'],['Admin','后台'],['Account','账户'],['Check','结账'],['Track Order','查询订单'],['CHECK OUT','结账'],['Check Out','结账'],['Checkout','结账'],['Add to Bag','加入购物袋'],['ADD TO BAG','加入购物袋'],['Size','尺码'],['Search','搜索'],['Home','首页'],['Shop','商店'],['Index','目录'],['Close','关闭'],['Remove','移除'],['Subtotal','小计'],['Shipping','运费'],['Total','总计'],['Free','免邮'],['国内免邮 / Intl $25','Free in China / Intl $25'],['微信支付 WeChat Pay','WeChat Pay'],['支付宝 Alipay','Alipay'],['订单管理','Orders'],['图片上传','Image Upload'],['视频上传','Video Upload'],['付款管理','Payment'],['删除整套','Delete Look'],['删除图片','Delete Image'],['加载中…','Loading…'],['已付款','Paid'],['已发货','Shipped'],['取消','Cancel'],['DRAG','拖动'],[' TO BROWSE',' 浏览'],['HOLD','按住'],[' TO ZOOM',' 放大']];
+ var pairs=[['Fullscreen','全屏'],['Admin','后台'],['Account','账户'],['Check','结账'],['Track Order','查询订单'],['CHECK OUT','结账'],['Checkout','结账'],['Add to Bag','加入购物袋'],['ADD TO BAG','加入购物袋'],['Size','尺码'],['Search','搜索'],['Home','首页'],['Shop','商店'],['Index','目录'],['Close','关闭'],['Remove','移除'],['Subtotal','小计'],['Shipping','运费'],['Total','总计'],['Free','免邮'],['国内免邮 / Intl $25','Free in China / Intl $25'],['微信支付 WeChat Pay','WeChat Pay'],['支付宝 Alipay','Alipay'],['订单管理','Orders'],['图片上传','Image Upload'],['视频上传','Video Upload'],['付款管理','Payment'],['删除整套','Delete Look'],['删除图片','Delete Image'],['加载中…','Loading…'],['已付款','Paid'],['已发货','Shipped'],['取消','Cancel'],['DRAG','拖动'],[' TO BROWSE',' 浏览'],['HOLD','按住'],[' TO ZOOM',' 放大']];
  var btn=document.getElementById('langToggle');
  var lang=localStorage.getItem('akaLang')||'en';
  function apply(){
@@ -6201,7 +6201,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    var map={}; pairs.forEach(function(pr){ if(lang==='zh') map[pr[0]]=pr[1]; else map[pr[1]]=pr[0]; });
    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.parentElement&&!['SCRIPT','STYLE'].includes(n.parentElement.tagName)&&n.parentElement.id!=='langToggle'?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
    var nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
-   nodes.forEach(function(n){ var t=n.nodeValue,trim=t.trim(); if(map[trim]){n.nodeValue=t.replace(trim,map[trim]);return;} Object.keys(map).sort(function(a,b){return b.length-a.length}).forEach(function(k){ if(k.length>3&&t.includes(k)) t=t.split(k).join(map[k]); }); n.nodeValue=t; });
+   nodes.forEach(function(n){ var t=n.nodeValue,trim=t.trim(); if(map[trim]){n.nodeValue=t.replace(trim,map[trim]);return;} if(trim==='Check ('){n.nodeValue=t.replace('Check','结账');return;} if(trim==='结账 ('){n.nodeValue=t.replace('结账','Check');return;} Object.keys(map).sort(function(a,b){return b.length-a.length}).forEach(function(k){ if(k.length>3&&t.includes(k)) t=t.split(k).join(map[k]); }); n.nodeValue=t; });
  }
  btn.onclick=function(){ lang=lang==='en'?'zh':'en'; localStorage.setItem('akaLang',lang); apply(); };
  if(lang==='zh') apply(); else btn.textContent='中文';
