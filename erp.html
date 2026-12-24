@@ -421,7 +421,7 @@ body{background:#f3f4f6}
           </div>
           <div class="dash-grid3">
             <div class="panel"><div class="panel-head"><span class="panel-title">热卖商品 Top Products</span></div>${topProducts.length?`<div style="padding:16px 20px;font-size:16px;line-height:2">${topProducts.map(([n,c],i)=>`${i+1}. ${esc(n)} · ${c}件`).join('<br>')}</div>`:'<div class="empty-state">暂无销售数据</div>'}</div>
-            <div class="panel"><div class="panel-head"><span class="panel-title">访客 Sessions</span></div><div class="empty-state">未接入访客统计，不显示假数据。</div></div>
+            <div class="panel"><div class="panel-head"><span class="panel-title">访客 Sessions</span></div><div class="empty-state">访客数据见左侧「14.访客统计」。</div></div>
             <div class="panel"><div class="panel-head"><span class="panel-title">低库存预警</span></div>${lowStock.length?`<div style="padding:16px 20px;font-size:16px;line-height:2">${lowStock.slice(0,5).map(p=>`${esc(p.name)} ${esc(p.color)}/${esc(p.size)} · <strong style="color:#dc2626">${p.stock}件</strong>`).join('<br>')}</div>`:'<div class="empty-state">全部商品库存充足</div>'}</div>
           </div>
           <div class="panel"><div class="panel-head"><span class="panel-title">最近订单 Recent Orders</span><button type="button" class="btn sm black" id="dashGoOrders">全部订单</button></div>
